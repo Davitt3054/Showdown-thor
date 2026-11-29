@@ -101,3 +101,21 @@ Retos
 18. (Va bien: resumen del turno en filas, orden de turno, «más lento que…» en Rival.)
 
 - (se van añadiendo aquí)
+
+### Prueba del 29 nov (ya en inglés, repositorio público)
+
+Propuesto y pendiente del OK de David:
+19. Botones de ataque: el nombre se corta («Gunk S…», «Knock …», «Super …») y los PP se cortan abajo.
+    Propuesta: nombre entero en la 1.ª línea; 2.ª línea tipo · PP a la izquierda y daño a la derecha;
+    la eficacia (x2, x½) en una etiqueta pequeña en la esquina de arriba, por fuera; botón algo más alto.
+20. Daño fijo (Super Fang, Seismic Toss…) sale «0–0%»: no poner daño en esos.
+21. Dobles: las barras de vida siguen montadas (Sableye/Lumineon y Sunflora/Lumineon se pisan arriba;
+    Blastoise y Breloom flotan lejos de sus Pokémon). Propuesta: la app pone cada barra justo encima
+    de su Pokémon mirando dónde está.
+
+Fallo grave:
+22. Se queda pillado en INSPECT en dobles: después de elegir el ataque de Blastoise, para Breloom sale
+    el menú «Battle / Switch» en vez de los ataques, el aviso «INSPECT…» se queda fijo arriba y no hay
+    cursor. Revisar: que R2/B salgan siempre de la inspección, que el aviso se quite, y que en dobles se
+    abran solos los ataques del segundo Pokémon (antes del cambio de R2 se abrían).
+
