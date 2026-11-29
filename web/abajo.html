@@ -251,6 +251,12 @@
   .equipoGrande { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 18px; padding: 10px 6px; }
   .equipoGrande div { display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 700; font-size: 13px; }
   .equipoGrande .circulo { width: 50px; height: 50px; font-size: 18px; }
+  .circulo.foto { position: relative; overflow: hidden; background: #2a2e37; border-color: var(--c, #8a93a8); }
+  .circulo.foto img { position: absolute; inset: -18%; width: 136%; height: 136%; object-fit: contain; image-rendering: pixelated; }
+  .circulo.foto b { font: inherit; color: var(--oscuro); }
+  .circulo.foto:has(img) b { visibility: hidden; }
+  .tarjeta .cab .circulo.foto { width: 46px; height: 46px; }
+
   .titulo2 { margin: 18px 0 6px; text-align: center; font: italic 700 24px/1 var(--titulo); letter-spacing: 2px; color: #8cc4ff; }
   .nota { display: table; margin: 6px auto; padding: 3px 12px; border-radius: 999px; background: rgba(14, 16, 20,.85); font-size: 14px; }
   .tabla .fila { border-left-color: var(--c, #8a93a8); }
@@ -466,6 +472,17 @@
   function toId(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
   function colorTipo(t) { return (TIPOS[t] || ['', '#8a93a8'])[1]; }
   function nombreTipo(t) { return (TIPOS[t] || [t])[0]; }
+  /** Dibujo pequeño del Pokémon (sprite de Showdown); si no carga, quedan las iniciales. */
+  function spriteId(especie) {
+    var e = String(especie || '').split('-');
+    var base = toId(e.shift());
+    var forma = toId(e.join(''));
+    return base + (forma ? '-' + forma : '');
+  }
+  function dibujo(especie, color, extra) {
+    return '<span class="circulo foto" style="--c:' + color + (extra || '') + '"><b>' + esc(iniciales(especie)) + '</b>' +
+      '<img alt="" loading="lazy" src="https://play.pokemonshowdown.com/sprites/gen5/' + spriteId(especie) + '.png" onerror="this.remove()"></span>';
+  }
   function iniciales(n) { n = String(n || '?').replace(/[^A-Za-zÀ-ÿ]/g, ''); return (n.slice(0, 2) || '?').toUpperCase(); }
   function $(id) { return document.getElementById(id); }
   function enviarArriba(obj) { try { window.ThorDos.enviar(JSON.stringify(obj)); } catch (e) { /* fuera de la app */ } }
@@ -662,6 +679,7 @@
             var d = dano(gen, yoP, suP, nombreDato(gen, 'moves', m.id || m.nombre), campo);
             if (!d || d.estado) return '';
             if (d.mult === 0) return '';
+            if (!(d.max > 0)) return '';   // daño fijo (Super Fang, Seismic Toss…): sin porcentaje
             var vida = typeof rival.hp === 'number' ? rival.hp : 100;
             if (d.min >= vida) return 'KO';
             if (d.max >= vida) return 'KO?';
@@ -913,7 +931,7 @@
         lineaVel = '<div class="stats"><span>' + esc(textoVel(v)) + '</span></div>';
       }
       h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab"><span class="circulo" style="--c:' + color + '">' + esc(iniciales(p.especie)) + '</span>' +
+        '<div class="cab">' + dibujo(p.especie, color) +
         '<strong>' + esc(p.especie) + '</strong><span>' + (p.debilitado ? 'fainted' : Math.round(p.hp) + '%' + (p.activo ? ' · active' : '')) +
         (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' + vel + '</div>' +
         '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : p.tipos) + (p.tera ? ' <small>(tera)</small>' : '') + '</div>' + lineaVel;
@@ -948,7 +966,7 @@
       try { var sp = gen && gen.species.get(toId(p.especie)); tipos = sp ? sp.types : []; } catch (e) { tipos = []; }
       var color = colorTipo(tipos[0]);
       h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab"><span class="circulo" style="--c:' + color + '">' + esc(iniciales(p.especie)) + '</span>' +
+        '<div class="cab">' + dibujo(p.especie, color) +
         '<strong>' + esc(p.nombre || p.especie) + '</strong><span>Lv. ' + p.nivel + (p.activo ? ' · active' : '') +
         (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' +
         '<em class="lento">' + (p.debilitado ? 'fainted' : p.hp + '/' + p.hpmax) + '</em></div>' +
@@ -1023,7 +1041,7 @@
       h += '<div class="equipoGrande">' + b.equipo.map(function (e) {
         var color = '#8a93a8';
         try { var sp = gen && gen.species.get(toId(e)); if (sp) color = colorTipo(sp.types[0]); } catch (err) { /* nada */ }
-        return '<div><span class="circulo" style="--c:' + color + '">' + esc(iniciales(e)) + '</span>' + esc(e) + '</div>';
+        return '<div>' + dibujo(e, color) + esc(e) + '</div>';
       }).join('') + '</div>' + (b.nombreEquipo ? '<div class="nota">' + esc(b.nombreEquipo) + '</div>' : '');
     } else h += '<div class="vacio">No team selected</div>';
     return h;
@@ -1039,7 +1057,7 @@
     (f.resumen || []).forEach(function (p) {
       var color = '#8a93a8';
       try { var sp = gen && gen.species.get(toId(p.especie)); if (sp) color = colorTipo(sp.types[0]); } catch (e) { /* nada */ }
-      h += '<div class="fila" style="--tipo:' + color + '"><span class="circulo" style="--c:' + color + ';width:28px;height:28px;font-size:12px">' + esc(iniciales(p.especie)) + '</span>' +
+      h += '<div class="fila" style="--tipo:' + color + '">' + dibujo(p.especie, color, ';width:28px;height:28px;font-size:12px') +
         '<span class="nom">' + esc(p.nombre || p.especie) + '</span><span class="kos">' + p.kos + '</span>' +
         '<span class="ps"><span class="barra"><i class="' + claseBarra(p.hp) + '" style="width:' + (p.debilitado ? 0 : p.hp) + '%"></i></span>' + (p.debilitado ? 'KO' : Math.round(p.hp) + '%') + '</span></div>';
     });

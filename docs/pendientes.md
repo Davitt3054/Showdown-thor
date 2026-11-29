@@ -101,3 +101,26 @@ Retos
 18. (Va bien: resumen del turno en filas, orden de turno, «más lento que…» en Rival.)
 
 - (se van añadiendo aquí)
+
+### Prueba del 29 nov (ya en inglés, repositorio público)
+
+Propuesto y pendiente del OK de David:
+19. Botones de ataque: el nombre se corta («Gunk S…», «Knock …», «Super …») y los PP se cortan abajo.
+    Propuesta: nombre entero en la 1.ª línea; 2.ª línea tipo · PP a la izquierda y daño a la derecha;
+    la eficacia (x2, x½) en una etiqueta pequeña en la esquina de arriba, por fuera; botón algo más alto.
+20. Daño fijo (Super Fang, Seismic Toss…) sale «0–0%»: no poner daño en esos.
+21. Dobles: las barras de vida siguen montadas (Sableye/Lumineon y Sunflora/Lumineon se pisan arriba;
+    Blastoise y Breloom flotan lejos de sus Pokémon). Propuesta: la app pone cada barra justo encima
+    de su Pokémon mirando dónde está.
+
+Fallo grave:
+22. Se queda pillado en INSPECT en dobles: después de elegir el ataque de Blastoise, para Breloom sale
+    el menú «Battle / Switch» en vez de los ataques, el aviso «INSPECT…» se queda fijo arriba y no hay
+    cursor. Revisar: que R2/B salgan siempre de la inspección, que el aviso se quite, y que en dobles se
+    abran solos los ataques del segundo Pokémon (antes del cambio de R2 se abrían).
+23. Dobles, elegir objetivo: sale la lista de objetivos (Sunflora, Lumineon, Deoxys, Breloom) con
+    «Battle / Switch» al lado, y con A no entra (no elige el objetivo). Va con el 22: revisar que el
+    cursor y A funcionen en la elección de objetivo.
+24. Pantalla de abajo (TEAM, RIVAL, CALC): poner el dibujo de cada Pokémon (icono/sprite pequeño) en
+    vez del círculo con las iniciales («DE», «BR»), para reconocerlos de un vistazo.
+
