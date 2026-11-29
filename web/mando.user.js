@@ -585,7 +585,7 @@
 			}
 			if (!start) start = list[0];
 			setCur(start);
-			toast('🔍 INSPECT · D-pad: moves and Pokémon · B / R2: exit', 0);
+			toast('🔍 INSPECT · D-pad: moves and Pokémon · R2 or B to exit', 0);
 		} else {
 			state.inspect = false;
 			hud.classList.remove('on');
@@ -880,6 +880,9 @@
 			} catch (e) { etiqueta = ''; }
 			if (etiqueta) { if (btn.getAttribute('data-thor-x') !== etiqueta) btn.setAttribute('data-thor-x', etiqueta); }
 			else if (btn.hasAttribute('data-thor-x')) btn.removeAttribute('data-thor-x');
+			var nomTxt = btn.firstChild && btn.firstChild.nodeType === 3 ? btn.firstChild.nodeValue.trim() : '';
+			var largo = nomTxt.length > 15 ? '2' : nomTxt.length > 12 ? '1' : '';
+			if ((btn.getAttribute('data-thor-largo') || '') !== largo) { if (largo) btn.setAttribute('data-thor-largo', largo); else btn.removeAttribute('data-thor-largo'); }
 			// daño calculado abajo ("45–53%", "KO"): debajo de la eficacia
 			var nm = /^\/move (\d)/.exec(btn.getAttribute('data-cmd') || '');
 			var dano = nm && dos.danos ? dos.danos[+nm[1] - 1] || '' : '';
@@ -926,6 +929,41 @@
 		if (cartel.hasta && Date.now() > cartel.hasta) { cartel.el.classList.remove('on'); cartel.hasta = 0; }
 	}
 	setInterval(function () { try { cartelAtaque(); } catch (e) { /* nada */ } }, 100);
+
+	/* ------------------------------------------------------------------ *
+	 *  DOBLES: cada barra de vida justo encima de su Pokémon (se mira dónde
+	 *  está el dibujo de cada uno), así no se pisan ni flotan lejos.
+	 * ------------------------------------------------------------------ */
+	function barrasDobles() {
+		var room = salaCombate();
+		var b = room && room.battle;
+		if (!b || !b.nearSide || !b.farSide) return;
+		var dobles = (b.nearSide.active || []).length > 1 || (b.farSide.active || []).length > 1;
+		if (!dobles) return;
+		[b.nearSide, b.farSide].forEach(function (side, n) {
+			(side.active || []).forEach(function (p) {
+				var sp = p && p.sprite;
+				var bar = sp && sp.$statbar && sp.$statbar[0];
+				var img = sp && sp.$el && sp.$el[0];
+				if (!bar || !img || p.fainted) return;
+				if (img.style.display === 'none') return;
+				var L = parseFloat(img.style.left), T = parseFloat(img.style.top);
+				var W = parseFloat(img.style.width) || img.offsetWidth, H = parseFloat(img.style.height) || img.offsetHeight;
+				if (!isFinite(L) || !isFinite(T) || !W || !H) return;
+				var esc = 0.82;                              // los dibujos van al 82 % en dobles (estilo)
+				var arriba = T + H * (1 - esc);              // borde de arriba del dibujo ya encogido
+				var bw = bar.offsetWidth || 140, bh = bar.offsetHeight || 30;
+				var x = Math.round(L + W / 2 - bw / 2);
+				var y = Math.round(arriba - bh + (n === 0 ? 6 : 2));
+				x = Math.max(105, Math.min(640 - 105 - bw, x));
+				y = Math.max(4, y);
+				var l = x + 'px', t = y + 'px';
+				if (bar.style.left !== l) bar.style.left = l;
+				if (bar.style.top !== t) bar.style.top = t;
+			});
+		});
+	}
+	setInterval(function () { try { barrasDobles(); } catch (e) { /* nada */ } }, 150);
 
 	/** Dobles: al elegir a quién atacar, la eficacia en grande sobre cada Pokémon (x2, x½, x0...). */
 	function eficaciaObjetivos(room, eligiendo) {
@@ -2478,6 +2516,15 @@
 		}
 		if (nombre === 'L2' || nombre === 'L3' || nombre === 'R3') return;   // libres
 		// Ventanas de Showdown, inspección y listas: navegación normal
+		// A con la inspección puesta: se quita y, si lo marcado es un botón (ataque, objetivo...), se pulsa
+		if (ctx === 'inspect' && nombre === 'A') {
+			var marcado = state.cur;
+			setInspect(false);
+			if (marcado && marcado.isConnected && marcado.matches('button:not([disabled]), label.megaevo') && !marcado.matches('.has-tooltip:not(button)')) {
+				setCur(marcado); state.cursorOn = true; confirm();
+			} else toast('Inspect off', 900);
+			return;
+		}
 		if (ctx === 'popup' || ctx === 'inspect') {
 			if (nombre === 'A') confirm();
 			else if (nombre === 'B') back();

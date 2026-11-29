@@ -145,8 +145,6 @@
   }
   /* en dobles las barras son más anchas: sin ampliar para que quepan */
   .ps-room .battle:has(.statbar.rightstatbar) .statbar { transform: scale(1) !important; }
-  .ps-room .battle:has(.statbar.rightstatbar) .statbar.lstatbar { transform: translateY(38px) !important; }
-  .ps-room .battle:has(.statbar.rightstatbar) .statbar.lstatbar.rightstatbar { transform: translateY(56px) !important; }
   .ps-room .battle .statbar strong {
     color: #1b1b1b !important; font-weight: 700;
     text-shadow: #fff 1px 1px 0, #fff 1px -1px 0, #fff -1px 1px 0, #fff -1px -1px 0, #fff 0 0 4px !important;
@@ -484,19 +482,6 @@
   .overlay-controls .switchmenu button[data-thor-ef="x0"]::after,
   .overlay-controls .switchmenu button[data-thor-ef="x½"]::after,
   .overlay-controls .switchmenu button[data-thor-ef="x¼"]::after { background: #4a2226; border-color: #c4473e; color: #f2a69c; }
-  /* daño calculado ("45–53%", "KO"): debajo de la eficacia, a la derecha (así el nombre no se corta) */
-  .overlay-controls .movemenu > button.movebutton[data-thor-d] { padding-right: 64px !important; }
-  .overlay-controls .movemenu > button.movebutton[data-thor-d]::after { top: 4px !important; transform: none !important; height: 18px !important; font-size: 13px !important; line-height: 15px !important; }
-  .overlay-controls .movemenu > button.movebutton[data-thor-d]::before {
-    content: attr(data-thor-d) !important; position: absolute; left: auto !important; right: 8px; top: auto !important; bottom: 4px; transform: none !important;
-    width: auto !important; height: auto !important; min-width: 0; padding: 0; border: 0 !important; background: none !important;
-    font: 700 13px/1 "Barlow Condensed", sans-serif; color: #eeeef2; letter-spacing: .2px; white-space: nowrap;
-  }
-  .overlay-controls .movemenu > button.movebutton[data-thor-d="KO"]::before,
-  .overlay-controls .movemenu > button.movebutton[data-thor-d="KO?"]::before { color: #e9b44c; font-size: 14px; }
-  /* la segunda línea (tipo · PP) nunca baja a una tercera */
-  .overlay-controls .movemenu button.movebutton { display: block; }
-  .overlay-controls .movemenu button.movebutton small.pp { white-space: nowrap; }
   /* eficacia contra el rival (la calcula el script): x2 en mostaza */
   .overlay-controls .movemenu button.movebutton[data-thor-x]::after {
     content: attr(data-thor-x); position: absolute; right: 7px; top: 50%; transform: translateY(-50%);
@@ -544,6 +529,31 @@
     background: #e9b44c !important; border-color: #e9b44c !important; color: #191c22 !important;
   }
   .overlay-controls .movemenu label.megaevo.cur::before { background: #191c22 !important; color: #e9b44c !important; }
+
+  /* ATAQUES (v4): nombre entero arriba; abajo tipo · PP a la izquierda y daño a la derecha;
+     la eficacia en una etiqueta pequeña en la esquina de arriba, por fuera del botón */
+  .overlay-controls .movemenu { overflow: visible !important; row-gap: 12px !important; padding-top: 6px; }
+  .overlay-controls .movemenu button.movebutton {
+    display: block; height: 54px !important; overflow: visible !important; text-overflow: clip !important;
+    padding: 4px 12px 4px 34px !important; font-size: 18px !important; line-height: 1.15 !important;
+  }
+  .overlay-controls .movemenu button.movebutton[data-thor-largo="1"] { font-size: 16px !important; letter-spacing: 0; }
+  .overlay-controls .movemenu button.movebutton[data-thor-largo="2"] { font-size: 14.5px !important; letter-spacing: -.2px; }
+  .overlay-controls .movemenu button.movebutton small { font-size: 12px !important; white-space: nowrap; }
+  .overlay-controls .movemenu button.movebutton small.type::before { font-size: 12px; }
+  .overlay-controls .movemenu button.movebutton[data-thor-x]::after {
+    top: -9px !important; right: -4px !important; transform: none !important; z-index: 2;
+    height: 18px !important; min-width: 0; padding: 0 7px !important; font-size: 13px !important; line-height: 15px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+  }
+  .overlay-controls .movemenu > button.movebutton[data-thor-x]:not([data-thor-x="x2"]):not([data-thor-x="x4"])::after { background: #2b2f38 !important; }
+  .overlay-controls .movemenu > button.movebutton[data-thor-d]::before {
+    content: attr(data-thor-d) !important; position: absolute; left: auto !important; right: 14px; top: auto !important; bottom: 7px; transform: none !important;
+    width: auto !important; height: auto !important; min-width: 0; padding: 0; border: 0 !important; background: none !important;
+    font: 700 14px/1 "Barlow Condensed", sans-serif; color: #eeeef2; letter-spacing: .2px; white-space: nowrap;
+  }
+  .overlay-controls .movemenu > button.movebutton[data-thor-d="KO"]::before,
+  .overlay-controls .movemenu > button.movebutton[data-thor-d="KO?"]::before { color: #e9b44c; font-size: 15px; }
 
   /* Tera: el tipo como texto (la imagen salía cortada) */
   .overlay-controls .movemenu label.megaevo .typeicon {
