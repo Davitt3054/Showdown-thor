@@ -144,7 +144,7 @@
     padding: 0 4px !important; min-height: 0 !important;
   }
   /* en dobles las barras son más anchas: sin ampliar para que quepan */
-  .ps-room .battle:has(.statbar.rightstatbar) .statbar { transform: scale(1) !important; }
+  .ps-room .battle:has(.statbar.rightstatbar) .statbar { transform: scale(.85) !important; }
   .ps-room .battle .statbar strong {
     color: #1b1b1b !important; font-weight: 700;
     text-shadow: #fff 1px 1px 0, #fff 1px -1px 0, #fff -1px 1px 0, #fff -1px -1px 0, #fff 0 0 4px !important;
@@ -540,6 +540,11 @@
   .overlay-controls .movemenu button.movebutton[data-thor-largo="1"] { font-size: 16px !important; letter-spacing: 0; }
   .overlay-controls .movemenu button.movebutton[data-thor-largo="2"] { font-size: 14.5px !important; letter-spacing: -.2px; }
   .overlay-controls .movemenu button.movebutton small { font-size: 12px !important; white-space: nowrap; }
+  /* Showdown pone el tipo a la izquierda y los PP a la derecha (flotando): los juntamos a la izquierda
+     («Psychic · PP 8/8») para que el daño tenga su sitio a la derecha */
+  .overlay-controls .movemenu button.movebutton small.type,
+  .overlay-controls .movemenu button.movebutton small.pp { float: none !important; display: inline !important; padding-top: 0 !important; }
+  .overlay-controls .movemenu button.movebutton small.pp { margin-left: 3px; }
   .overlay-controls .movemenu button.movebutton small.type::before { font-size: 12px; }
   .overlay-controls .movemenu button.movebutton[data-thor-x]::after {
     top: -9px !important; right: -4px !important; transform: none !important; z-index: 2;
@@ -1013,4 +1018,9 @@ html.thor-app #room- .mainmenu .big, html.thor-app #room- button.mainmenu1 { bac
 html.thor-app .mini-window, html.thor-app .mini-window-body { background: #191c22 !important; color: #eceef1 !important; border-color: #30353f !important; }
 html.thor-app .mini-window-header { background: #22262e !important; color: #eceef1 !important; border-color: #30353f !important; }
 html.thor-app .challenge, html.thor-app .pm-log, html.thor-app .pm-buttonbar { background: #191c22 !important; color: #eceef1 !important; }
+
+/* ficha (tooltip) oscura en cualquier orientación */
+#tooltipwrapper .tooltip { background: #191c22 !important; color: #eceef1 !important; border: 1.5px solid #30353f !important; border-radius: 10px !important; }
+#tooltipwrapper .tooltip h2 { color: #eceef1 !important; border-bottom-color: #30353f !important; }
+#tooltipwrapper .tooltip p, #tooltipwrapper .tooltip .section, #tooltipwrapper .tooltip p.tooltip-section { color: #d6dae1 !important; border-top-color: #30353f !important; }
 }

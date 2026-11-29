@@ -129,7 +129,7 @@
 		'<b>B</b> back / undo your choice<br>' +
 		'<b>X</b> team (switch)<br>' +
 		'<b>Y</b> Tera<br>' +
-		'<b>R2</b> info / inspect<br>' +
+		'<b>R2</b> inspect Pokémon · <b style="min-width:0">L2</b> your team<br>' +
 		'<b>L1 / R1</b> bottom screen tabs<br>' +
 		'<b>Start</b> Home ⇄ battle<br>' +
 		'<b>Select</b> hold = help<br>' +
@@ -289,7 +289,7 @@
 		for (var i = 0; i < all.length; i++) {
 			var e = all[i];
 			var tt = e.getAttribute('data-tooltip') || '';
-			if (!/^(pokemon\||activepokemon\||field|move\|)/.test(tt)) continue;
+			if (!/^(pokemon\||activepokemon\||field)/.test(tt)) continue;
 			if (e.closest('.ps-popup')) continue;
 			if (!shown(e)) continue;
 			var r = e.getBoundingClientRect();
@@ -579,15 +579,15 @@
 			if (!list.length) { toast('Nothing to inspect here', 1600); return; }
 			state.inspect = true;
 			var start = null, i;
-			if (state.cur && list.indexOf(state.cur) >= 0 && !cursorDormido()) start = state.cur;
 			for (i = 0; !start && i < list.length; i++) {
 				if (/^activepokemon\|1\|/.test(list[i].getAttribute('data-tooltip'))) { start = list[i]; break; }
 			}
 			if (!start) start = list[0];
 			setCur(start);
-			toast('🔍 INSPECT · D-pad: moves and Pokémon · R2 or B to exit', 0);
+			toast('🔍 INSPECT · D-pad: Pokémon · R2 or B to exit · L2: your team', 0);
 		} else {
 			state.inspect = false;
+			state.l2i = -1;
 			hud.classList.remove('on');
 			var old = state.cur;
 			clearCur();
@@ -614,6 +614,22 @@
 		if (dx) w.style.left = Math.round((parseFloat(w.style.left) || 0) + dx) + 'px';
 	}
 	setInterval(fichaDentro, 120);
+
+	/** L2: ficha de tus Pokémon, uno tras otro (los del campo y los del banquillo). */
+	function fichaMios() {
+		var todos = inspectables().filter(function (e) { return /^(activepokemon|pokemon)\|0\|/.test(e.getAttribute('data-tooltip') || ''); });
+		// sin repetir: un elemento por Pokémon (el del campo y su icono en la barra apuntan al mismo)
+		var vistos = {}, lista = [];
+		todos.forEach(function (e) {
+			var k = e.getAttribute('data-tooltip');
+			if (!vistos[k]) { vistos[k] = 1; lista.push(e); }
+		});
+		if (!lista.length) { toast('No Pokémon to show', 1200); return; }
+		if (!state.inspect) { state.inspect = true; state.l2i = -1; }
+		state.l2i = ((state.l2i == null ? -1 : state.l2i) + 1) % lista.length;
+		setCur(lista[state.l2i]);
+		toast('📋 YOUR TEAM ' + (state.l2i + 1) + '/' + lista.length + ' · L2: next · R2 or B to exit', 0);
+	}
 
 	/** ¿Hay una ficha (tooltip) de Showdown en pantalla ahora mismo? */
 	function tooltipVisible() {
@@ -940,26 +956,36 @@
 		if (!b || !b.nearSide || !b.farSide) return;
 		var dobles = (b.nearSide.active || []).length > 1 || (b.farSide.active || []).length > 1;
 		if (!dobles) return;
+		var K = 0.85;                                    // las barras van al 85 % en dobles (estilo)
 		[b.nearSide, b.farSide].forEach(function (side, n) {
+			var items = [];
 			(side.active || []).forEach(function (p) {
 				var sp = p && p.sprite;
 				var bar = sp && sp.$statbar && sp.$statbar[0];
 				var img = sp && sp.$el && sp.$el[0];
-				if (!bar || !img || p.fainted) return;
-				if (img.style.display === 'none') return;
+				if (!bar || !img || p.fainted || img.style.display === 'none') return;
 				var L = parseFloat(img.style.left), T = parseFloat(img.style.top);
 				var W = parseFloat(img.style.width) || img.offsetWidth, H = parseFloat(img.style.height) || img.offsetHeight;
 				if (!isFinite(L) || !isFinite(T) || !W || !H) return;
-				var esc = 0.82;                              // los dibujos van al 82 % en dobles (estilo)
-				var arriba = T + H * (1 - esc);              // borde de arriba del dibujo ya encogido
-				var bw = bar.offsetWidth || 140, bh = bar.offsetHeight || 30;
-				var x = Math.round(L + W / 2 - bw / 2);
-				var y = Math.round(arriba - bh + (n === 0 ? 6 : 2));
-				x = Math.max(105, Math.min(640 - 105 - bw, x));
-				y = Math.max(4, y);
-				var l = x + 'px', t = y + 'px';
-				if (bar.style.left !== l) bar.style.left = l;
-				if (bar.style.top !== t) bar.style.top = t;
+				var arriba = T + H * (1 - 0.82);         // borde de arriba del dibujo (al 82 % en dobles)
+				var bw = (bar.offsetWidth || 150) * K, bh = (bar.offsetHeight || 30) * K;
+				var x = Math.max(105, Math.min(640 - 105 - bw, L + W / 2 - bw / 2));
+				items.push({ bar: bar, x: x, y: Math.max(4, arriba - bh), bw: bw, bh: bh });
+			});
+			// si las dos barras de un lado se pisan, la de más arriba sube por encima de la otra
+			if (items.length === 2) {
+				var a1 = items[0], a2 = items[1];
+				var tocan = Math.abs(a1.x - a2.x) < Math.max(a1.bw, a2.bw) && Math.abs(a1.y - a2.y) < Math.max(a1.bh, a2.bh) + 2;
+				if (tocan) {
+					var alto = a1.y <= a2.y ? a1 : a2, bajo = alto === a1 ? a2 : a1;
+					alto.y = bajo.y - alto.bh - 3;
+					if (alto.y < 4) { alto.y = 4; bajo.y = alto.y + alto.bh + 3; }
+				}
+			}
+			items.forEach(function (it) {
+				var l = Math.round(it.x) + 'px', t = Math.round(it.y) + 'px';
+				if (it.bar.style.left !== l) it.bar.style.left = l;
+				if (it.bar.style.top !== t) it.bar.style.top = t;
 			});
 		});
 	}
@@ -2514,7 +2540,8 @@
 			else cycleTab(d);
 			return;
 		}
-		if (nombre === 'L2' || nombre === 'L3' || nombre === 'R3') return;   // libres
+		if (nombre === 'L2') { if (esCombate(ps() && ps().room)) fichaMios(); return; }
+		if (nombre === 'L3' || nombre === 'R3') return;   // libres
 		// Ventanas de Showdown, inspección y listas: navegación normal
 		// A con la inspección puesta: se quita y, si lo marcado es un botón (ataque, objetivo...), se pulsa
 		if (ctx === 'inspect' && nombre === 'A') {
