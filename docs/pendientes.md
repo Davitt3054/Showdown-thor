@@ -118,4 +118,9 @@ Fallo grave:
     el menú «Battle / Switch» en vez de los ataques, el aviso «INSPECT…» se queda fijo arriba y no hay
     cursor. Revisar: que R2/B salgan siempre de la inspección, que el aviso se quite, y que en dobles se
     abran solos los ataques del segundo Pokémon (antes del cambio de R2 se abrían).
+23. Dobles, elegir objetivo: sale la lista de objetivos (Sunflora, Lumineon, Deoxys, Breloom) con
+    «Battle / Switch» al lado, y con A no entra (no elige el objetivo). Va con el 22: revisar que el
+    cursor y A funcionen en la elección de objetivo.
+24. Pantalla de abajo (TEAM, RIVAL, CALC): poner el dibujo de cada Pokémon (icono/sprite pequeño) en
+    vez del círculo con las iniciales («DE», «BR»), para reconocerlos de un vistazo.
 
