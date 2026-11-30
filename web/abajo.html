@@ -1047,11 +1047,18 @@
     return h;
   }
 
+  /** Elo del rival: «1320 → 1305 (−15)» o, si aún no ha acabado, «(1320)». */
+  function textoEloRival(er) {
+    if (!er) return '';
+    if (er.despues == null) return ' (' + er.antes + ')';
+    return ' <b class="elo ' + (er.cambio >= 0 ? 'sube' : 'baja') + '">' + er.antes + ' → ' + er.despues + ' (' + (er.cambio >= 0 ? '+' : '') + er.cambio + ')</b>';
+  }
   function vistaFin() {
     var f = foto.fin || {};
     var elo = f.elo;
     $('cabecera').innerHTML = '<h2>SUMMARY</h2><div class="der" style="font-weight:400">' +
-      (elo ? 'Elo ' + elo.antes + ' → <b class="elo ' + (elo.cambio >= 0 ? 'sube' : 'baja') + '">' + elo.despues + ' (' + (elo.cambio >= 0 ? '+' : '') + elo.cambio + ')</b>' : 'vs ' + esc(f.rival || '') + ' · ' + (f.turnos || 0) + ' turns') + '</div>';
+      (elo ? 'You ' + elo.antes + ' → <b class="elo ' + (elo.cambio >= 0 ? 'sube' : 'baja') + '">' + elo.despues + ' (' + (elo.cambio >= 0 ? '+' : '') + elo.cambio + ')</b> · ' : '') +
+      'vs ' + esc(f.rival || '') + textoEloRival(f.eloRival) + (elo ? '' : ' · ' + (f.turnos || 0) + ' turns') + '</div>';
     var gen = calc ? calc.Generations.get(9) : null;
     var h = '<div class="tabla"><div class="cabt"><span style="flex:1">POKÉMON</span><span style="width:40px;text-align:center">KOs</span><span style="width:150px">HP AT THE END</span></div>';
     (f.resumen || []).forEach(function (p) {
@@ -1083,7 +1090,7 @@
     return h + hist.map(function (x) {
       var res = x.gana === true ? 'v' : x.gana === false ? 'd' : 'e';
       return '<div class="hist"><div class="l1"><span class="res mini ' + res + '">' + (res === 'v' ? 'W' : res === 'd' ? 'L' : '=') + '</span>' +
-        '<b>vs ' + esc(x.rival) + '</b>' + (x.suTipo ? ' <span class="tipo" style="--c:' + colorTipo(x.suTipo) + '">' + esc(nombreTipo(x.suTipo)) + '</span>' : '') +
+        '<b>vs ' + esc(x.rival) + '</b>' + (x.eloRival ? '<small style="color:var(--suave)">' + textoEloRival(x.eloRival) + '</small>' : '') + (x.suTipo ? ' <span class="tipo" style="--c:' + colorTipo(x.suTipo) + '">' + esc(nombreTipo(x.suTipo)) + '</span>' : '') +
         (x.elo !== null && x.elo !== undefined ? '<span class="elo ' + (x.elo >= 0 ? 'sube' : 'baja') + '">' + (x.elo >= 0 ? '+' : '') + x.elo + (x.eloDespues ? ' → ' + x.eloDespues : '') + '</span>' : '') + '</div>' +
         '<div class="l2">' + esc(fechaCorta(x.fecha)) + ' · ' + esc(x.formatoNombre || x.formato || '') + ' · ' + x.turnos + ' turns' +
         (x.leadRival ? ' · lead: <b>' + esc(x.leadRival) + '</b>' : '') + (x.masDanino ? ' · most damage: <b>' + esc(x.masDanino) + '</b>' : '') + '</div>' +
