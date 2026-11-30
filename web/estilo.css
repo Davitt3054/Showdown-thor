@@ -469,12 +469,14 @@
   .ps-room .battle .thor-cartel.rival { right: calc(var(--recorte) * 1px + 40px); top: 110px; }
   /* dobles: eficacia en grande al elegir a quién atacar */
   .overlay-controls .switchmenu button[data-thor-ef] { position: relative; }
-  .overlay-controls .targetcontrols .switchmenu { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 8px; }
+  .overlay-controls .targetcontrols .switchmenu { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 8px; padding-top: 10px; }
   .overlay-controls .targetcontrols .switchmenu > br { display: none; }
+  .overlay-controls .targetcontrols .switchmenu button:disabled,
+  .overlay-controls .targetcontrols .switchmenu button.disabled { display: none !important; }
   .overlay-controls .targetcontrols .switchmenu button { width: auto !important; margin: 0 !important; overflow: visible !important; }
   .overlay-controls .switchmenu button[data-thor-ef]::after {
-    content: attr(data-thor-ef); position: absolute; top: -10px; right: -6px; transform: none;
-    padding: 0 8px; border-radius: 9px; font: 700 17px/1.2 "Barlow Condensed", sans-serif; z-index: 2;
+    content: attr(data-thor-ef); position: absolute; top: -14px; right: -6px; transform: none;
+    padding: 0 7px; border-radius: 8px; font: 700 13px/1.25 "Barlow Condensed", sans-serif; z-index: 2; white-space: nowrap;
     background: #3a3f4a; color: #eceef1; border: 2px solid rgba(236, 238, 241, .5);
   }
   .overlay-controls .switchmenu button[data-thor-ef="x2"]::after,
@@ -964,15 +966,16 @@
   .ps-room .battle .sd-campo, .ps-room .battle .sd-lado-rival, .ps-room .battle .sd-lado-yo {
     position: absolute; z-index: 6; display: flex; gap: 4px; pointer-events: none;
   }
-  .ps-room .battle .sd-campo { left: calc(var(--recorte) * 1px + 6px); top: 78px; flex-direction: column; align-items: flex-start; }
-  .ps-room .battle .sd-lado-rival { right: calc(var(--recorte) * 1px + 6px); top: 186px; flex-direction: column; align-items: flex-end; }
-  .ps-room .battle .sd-lado-yo { left: calc(var(--recorte) * 1px + 6px); bottom: 76px; flex-wrap: wrap-reverse; max-width: 300px; }
+  .ps-room .battle .sd-campo { left: calc(var(--recorte) * 1px + 6px); top: 76px; flex-direction: column; align-items: flex-start; gap: 3px; max-width: 220px; }
+  .ps-room .battle .sd-lado-rival, .ps-room .battle .sd-lado-yo { display: none !important; }
+  .ps-room .battle .sd-campo .sd-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+  .ps-room .battle .sd-campo .sd-quien { font: 700 9px/1 var(--letra); letter-spacing: .5px; color: #a2a8b3; text-transform: uppercase; padding: 0 2px; }
   .ps-room .battle .sd-chip {
-    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 6px; border-radius: 7px;
+    display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px 1px 5px; border-radius: 6px;
     background: rgba(15, 20, 30, .84); border: 1px solid rgba(255, 255, 255, .14);
-    font: 700 12px/1.25 var(--letra); color: #eef1f6; white-space: nowrap;
+    font: 700 10px/1.25 var(--letra); color: #eef1f6; white-space: nowrap;
   }
-  .ps-room .battle .sd-chip svg { width: 12px; height: 12px; flex: none; }
+  .ps-room .battle .sd-chip svg { width: 10px; height: 10px; flex: none; }
   .ps-room .battle .sd-c-trampa { color: #f2a69c; }
   .ps-room .battle .sd-c-pantalla { color: #8fe0a6; }
   .ps-room .battle .sd-c-clima { color: #cfe0ff; }
@@ -982,8 +985,8 @@
   .ps-room .battle .sd-clima-fx { position: absolute; left: 0; top: 0; width: 640px; height: 360px; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .6s; }
   .ps-room .battle[data-sd-clima] .sd-clima-fx { opacity: 1; }
   .ps-room .battle[data-sd-clima="lluvia"] .sd-clima-fx {
-    background-image: repeating-linear-gradient(105deg, transparent 0 13px, rgba(235, 242, 255, .55) 13px 15px, transparent 15px 31px);
-    background-size: 62px 62px; background-color: rgba(30, 50, 90, .22); animation: sd-lluvia .45s linear infinite;
+    background-image: repeating-linear-gradient(105deg, transparent 0 30px, rgba(225, 235, 255, .2) 30px 31px, transparent 31px 62px);
+    background-size: 124px 124px; background-color: rgba(30, 50, 90, .06); animation: sd-lluvia .6s linear infinite;
   }
   .ps-room .battle[data-sd-clima="arena"] .sd-clima-fx {
     background-image: radial-gradient(rgba(230, 200, 140, .55) 1px, transparent 1.6px), radial-gradient(rgba(200, 160, 100, .4) 1px, transparent 1.6px);
@@ -995,7 +998,7 @@
   }
   .ps-room .battle[data-sd-clima="sol"] .sd-clima-fx { background: radial-gradient(circle at 85% -10%, rgba(255, 230, 150, .45), transparent 55%); animation: sd-sol 3s ease-in-out infinite; }
   .ps-room .battle img[src*="/sprites/"] { filter: drop-shadow(0 7px 3px rgba(0, 0, 0, .32)); }
-  @keyframes sd-lluvia { to { background-position: -17px 62px; } }
+  @keyframes sd-lluvia { to { background-position: -33px 124px; } }
   @keyframes sd-arena { to { background-position: 230px 17px, 259px 36px; } }
   @keyframes sd-nieve { to { background-position: 20px 41px, -14px 54px; } }
   @keyframes sd-sol { 50% { opacity: .65; } }
