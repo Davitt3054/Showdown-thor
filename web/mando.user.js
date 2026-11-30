@@ -1215,18 +1215,37 @@
 		}
 		return null;
 	}
-	function cambioElo(room) {
-		var P = ps();
+	/** Elo de un jugador al acabar: «Pepe's rating: 1320 → 1305 (-15 for losing)». */
+	function eloDe(room, nombre) {
+		if (!nombre) return null;
 		var q = room.battle.stepQueue || [];
-		var yo = P && P.user ? P.user.name : '';
+		var clave = toId(nombre);
 		for (var i = q.length - 1; i >= 0; i--) {
 			var l = q[i];
 			if (typeof l !== 'string' || l.indexOf('rating:') < 0) continue;
-			if (yo && l.indexOf(yo) < 0) continue;
+			var quien = /\|raw\|(?:<[^>]*>)?\s*(.+?)'s rating:/.exec(l);
+			if (!quien || toId(quien[1].replace(/<[^>]*>/g, '')) !== clave) continue;
 			var m = /rating:\s*(\d+)\s*(?:&rarr;|→)\s*(?:<strong>)?(\d+)(?:<\/strong>)?[\s\S]*?\(([+-]?\d+)/.exec(l);
 			if (m) return { antes: +m[1], despues: +m[2], cambio: +m[3] };
 		}
 		return null;
+	}
+	function cambioElo(room) {
+		var P = ps();
+		return eloDe(room, (room.side && room.side.name) || (P && P.user ? P.user.name : ''));
+	}
+	/** Elo del rival: el cambio al acabar o, si no, el que tenía al empezar. */
+	function eloRival(room) {
+		var fs = room.battle.farSide;
+		var r = eloDe(room, fs && fs.name);
+		if (r) return r;
+		var antes = fs && +fs.rating;
+		return antes ? { antes: antes, despues: null, cambio: null } : null;
+	}
+	function textoEloRival(er) {
+		if (!er) return '';
+		if (er.despues == null) return ' (' + er.antes + ')';
+		return ' · ' + er.antes + ' → ' + er.despues + ' (' + (er.cambio >= 0 ? '+' : '') + er.cambio + ')';
 	}
 
 	function nuevoCombate() {
@@ -1704,7 +1723,7 @@
 		c.classList.toggle('gana', gana);
 		c.classList.toggle('pierde', g !== null && g !== '' && !gana);
 		var rival = b.farSide && b.farSide.name || '?';
-		texto(c.querySelector('.thor-vs'), 'vs ' + rival + ' · ' + (b.turn || 0) + ' turns');
+		texto(c.querySelector('.thor-vs'), 'vs ' + rival + textoEloRival(eloRival(room)) + ' · ' + (b.turn || 0) + ' turns');
 		var elo = cambioElo(room);
 		var e = c.querySelector('.thor-elo-c');
 		texto(e, elo ? (elo.cambio >= 0 ? '+' : '') + elo.cambio + ' Elo' : '');
@@ -2370,6 +2389,7 @@
 			id: room.id, fecha: e ? e.fecha : Date.now(), formato: formatoDeSala(room), formatoNombre: nombreFormato(formatoDeSala(room)),
 			gana: g === '' ? null : toId(g) === toId(yo), rival: b.farSide.name, turnos: b.turn || 0,
 			elo: elo ? elo.cambio : (e ? e.elo : null), eloDespues: elo ? elo.despues : (e ? e.eloDespues : null),
+			eloRival: eloRival(room) || (e ? e.eloRival : null),
 			miTipo: tipoComun(b.nearSide), suTipo: tipoComun(b.farSide),
 			leadRival: an.lead, masDanino: an.masDanino,
 			replay: enlaceRepeticion(room), nota: e && e.nota || '',
@@ -2472,7 +2492,7 @@
 			if (room.battle.ended) {
 				var elo = cambioElo(room);
 				var entrada = leer('thor_historial', []).filter(function (x) { return x.id === room.id; })[0];
-				foto.fin = { resumen: resumenFin(room), elo: elo, rival: room.battle.farSide.name, turnos: room.battle.turn || 0,
+				foto.fin = { resumen: resumenFin(room), elo: elo, eloRival: eloRival(room), rival: room.battle.farSide.name, turnos: room.battle.turn || 0,
 					id: room.id, nota: entrada ? entrada.nota : '', replay: enlaceRepeticion(room) };
 			}
 		}
