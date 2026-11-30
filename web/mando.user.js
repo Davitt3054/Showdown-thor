@@ -104,6 +104,13 @@
 		'font:700 15px/1.25 "Atkinson Hyperlegible",system-ui,sans-serif;pointer-events:none;',
 		'border:2px solid #e9b44c;opacity:0;transition:opacity .15s;white-space:nowrap;}',
 		'#tg-hud.on{opacity:1;}',
+		'#thor-ficha{position:fixed;left:6px;z-index:2147482000;width:min(330px,46vw);padding:6px 10px 8px;border-radius:10px;background:#191c22;color:#eceef1;border:1.5px solid #30353f;box-shadow:0 8px 24px rgba(0,0,0,.55);font:13px/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;}',
+		'#thor-ficha[hidden]{display:none;}',
+		'#thor-ficha h2{margin:0 0 4px;font-size:16px;}#thor-ficha h2 small{font-weight:400;color:#a2a8b3;font-size:12px;}',
+		'#thor-ficha p{margin:3px 0;}#thor-ficha b{color:#fff;}',
+		'#thor-ficha .tf-t,#thor-ficha .tf-movs span{display:inline-block;margin:0 4px 3px 0;padding:1px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);font-size:11px;font-weight:700;}',
+		'#thor-ficha .tf-tera{font-size:11px;color:#e9b44c;font-weight:700;}#thor-ficha .tf-est{padding:0 5px;border-radius:4px;background:#b3261e;color:#fff;font-size:11px;font-weight:700;}',
+		'#tg-hud.abajo{top:auto;bottom:6px;padding:3px 12px;font-size:12px;border-width:1.5px;}',
 		'#tg-help{position:fixed;inset:0;z-index:2147483001;display:none;align-items:center;justify-content:center;',
 		'background:rgba(0,0,0,.6);}',
 		'#tg-help.on{display:flex;}',
@@ -163,6 +170,7 @@
 	function toast(msg, ms) {
 		mountUI();
 		hud.textContent = msg;
+		hud.classList.toggle('abajo', !!state.inspect);
 		hud.classList.add('on');
 		clearTimeout(hudTimer);
 		if (ms !== 0) hudTimer = setTimeout(function () { if (!state.inspect) hud.classList.remove('on'); }, ms || 2200);
@@ -289,7 +297,7 @@
 		for (var i = 0; i < all.length; i++) {
 			var e = all[i];
 			var tt = e.getAttribute('data-tooltip') || '';
-			if (!/^(pokemon\||activepokemon\||field)/.test(tt)) continue;
+			if (!/^(pokemon\||activepokemon\||field|move\|)/.test(tt)) continue;
 			if (e.closest('.ps-popup')) continue;
 			if (!shown(e)) continue;
 			var r = e.getBoundingClientRect();
@@ -575,19 +583,22 @@
 	function setInspect(on) {
 		if (on === state.inspect) return;
 		if (on) {
+			quitarFichaPropia(); state.l2i = -1;
 			var list = inspectables();
 			if (!list.length) { toast('Nothing to inspect here', 1600); return; }
 			state.inspect = true;
 			var start = null, i;
+			if (state.cur && list.indexOf(state.cur) >= 0 && !cursorDormido()) start = state.cur;
 			for (i = 0; !start && i < list.length; i++) {
 				if (/^activepokemon\|1\|/.test(list[i].getAttribute('data-tooltip'))) { start = list[i]; break; }
 			}
 			if (!start) start = list[0];
 			setCur(start);
-			toast('🔍 INSPECT · D-pad: Pokémon · R2 or B to exit · L2: your team', 0);
+			toast('🔍 INSPECT · D-pad: moves and Pokémon · R2/B exit · L2 your team', 0);
 		} else {
 			state.inspect = false;
 			state.l2i = -1;
+			quitarFichaPropia();
 			hud.classList.remove('on');
 			var old = state.cur;
 			clearCur();
@@ -605,6 +616,17 @@
 		if (!t) return;
 		var r = t.getBoundingClientRect();
 		if (!r.height) return;
+		// inspeccionando: la ficha siempre en el mismo sitio, arriba a la izquierda de la escena y entera
+		if (state.inspect) {
+			var sala = salaEl(salaCombate());
+			var esc = sala && sala.querySelector('.battle');
+			var br = esc ? esc.getBoundingClientRect() : { left: 0, top: 40 };
+			var top = Math.max(br.top, 0) + 6, left = Math.max(br.left, 0) + 6;
+			var wt = Math.round(top + r.height) + 'px', wl = Math.round(left) + 'px';
+			if (w.style.top !== wt) w.style.top = wt;
+			if (w.style.left !== wl) w.style.left = wl;
+			return;
+		}
 		var dy = 0, dx = 0;
 		if (r.bottom > innerHeight - 6) dy = innerHeight - 6 - r.bottom;
 		if (r.top + dy < 6) dy = 6 - r.top;
@@ -615,21 +637,52 @@
 	}
 	setInterval(fichaDentro, 120);
 
-	/** L2: ficha de tus Pokémon, uno tras otro (los del campo y los del banquillo). */
+	/** L2: ficha de tus Pokémon, uno tras otro, con tus datos de verdad (stats, objeto, ataques). */
+	var fichaPropia = null;
 	function fichaMios() {
-		var todos = inspectables().filter(function (e) { return /^(activepokemon|pokemon)\|0\|/.test(e.getAttribute('data-tooltip') || ''); });
-		// sin repetir: un elemento por Pokémon (el del campo y su icono en la barra apuntan al mismo)
-		var vistos = {}, lista = [];
-		todos.forEach(function (e) {
-			var k = e.getAttribute('data-tooltip');
-			if (!vistos[k]) { vistos[k] = 1; lista.push(e); }
-		});
-		if (!lista.length) { toast('No Pokémon to show', 1200); return; }
-		if (!state.inspect) { state.inspect = true; state.l2i = -1; }
-		state.l2i = ((state.l2i == null ? -1 : state.l2i) + 1) % lista.length;
-		setCur(lista[state.l2i]);
+		var room = salaCombate();
+		var lista = room && room.request && room.request.side && room.request.side.pokemon;
+		if (!lista || !lista.length) { toast('No Pokémon to show', 1200); return; }
+		if (!state.inspect || state.l2i == null || state.l2i < 0) {
+			if (state.inspect) setInspect(false);
+			state.inspect = true; state.l2i = -1;
+			clearCur();
+		}
+		state.l2i = (state.l2i + 1) % lista.length;
+		pintarFichaPropia(room, lista[state.l2i]);
 		toast('📋 YOUR TEAM ' + (state.l2i + 1) + '/' + lista.length + ' · L2: next · R2 or B to exit', 0);
 	}
+	function pintarFichaPropia(room, sp) {
+		var dex = (room.battle && room.battle.dex) || window.Dex;
+		var nombre = function (tipo, id) { try { var x = dex[tipo].get(id); return x && x.exists !== false && x.name ? x.name : id; } catch (e) { return id; } };
+		var esp = String(sp.details || '').split(',')[0];
+		var nivel = (/, L(\d+)/.exec(sp.details || '') || [])[1] || '100';
+		var cond = String(sp.condition || '');
+		var vida = /^(\d+)\/(\d+)/.exec(cond);
+		var estado = (/ (par|brn|slp|frz|psn|tox)$/.exec(cond) || [])[1] || '';
+		var tipos = [];
+		try { tipos = dex.species.get(esp).types || []; } catch (e) { tipos = []; }
+		var st = sp.stats || {};
+		var h = '<h2>' + escH(esp) + ' <small>Lv. ' + nivel + (sp.active ? ' · active' : '') + '</small></h2>' +
+			'<p class="tf-tipos">' + tipos.map(function (t) { return '<span class="tf-t" style="--c:' + (COLOR_TIPO[t] || '#8a93a8') + '">' + escH(t) + '</span>'; }).join('') +
+			(sp.teraType ? ' <span class="tf-tera">Tera ' + escH(sp.teraType) + '</span>' : '') + '</p>' +
+			'<p>HP: <b>' + (cond.indexOf('fnt') >= 0 ? 'fainted' : vida ? vida[1] + '/' + vida[2] + ' (' + Math.round(100 * vida[1] / vida[2]) + '%)' : escH(cond)) + '</b>' +
+			(estado ? ' <span class="tf-est">' + estado.toUpperCase() + '</span>' : '') + '</p>' +
+			'<p>Ability: <b>' + escH(nombre('abilities', sp.ability || sp.baseAbility || '')) + '</b> · Item: <b>' + escH(sp.item ? nombre('items', sp.item) : 'none') + '</b></p>' +
+			'<p class="tf-st">Atk <b>' + (st.atk || '?') + '</b> · Def <b>' + (st.def || '?') + '</b> · SpA <b>' + (st.spa || '?') + '</b> · SpD <b>' + (st.spd || '?') + '</b> · Spe <b>' + (st.spe || '?') + '</b></p>' +
+			'<p class="tf-movs">' + (sp.moves || []).map(function (m) {
+				var mv = null; try { mv = dex.moves.get(m); } catch (e) { mv = null; }
+				return '<span style="--c:' + (COLOR_TIPO[mv && mv.type] || '#8a93a8') + '">' + escH(mv && mv.name ? mv.name : m) + '</span>';
+			}).join('') + '</p>';
+		if (!fichaPropia) { fichaPropia = el('div'); fichaPropia.id = 'thor-ficha'; }
+		if (!fichaPropia.isConnected) document.body.appendChild(fichaPropia);
+		fichaPropia.innerHTML = h;
+		var esc = salaEl(room) && salaEl(room).querySelector('.battle');
+		var br = esc ? esc.getBoundingClientRect() : { top: 40 };
+		fichaPropia.style.top = Math.max(br.top, 0) + 6 + 'px';
+		fichaPropia.hidden = false;
+	}
+	function quitarFichaPropia() { if (fichaPropia) fichaPropia.hidden = true; }
 
 	/** ¿Hay una ficha (tooltip) de Showdown en pantalla ahora mismo? */
 	function tooltipVisible() {
@@ -991,15 +1044,43 @@
 	}
 	setInterval(function () { try { barrasDobles(); } catch (e) { /* nada */ } }, 150);
 
+	/* ------------------------------------------------------------------ *
+	 *  DOBLES: los dos Pokémon de cada lado más separados. Se cambia la cuenta
+	 *  de posiciones de Showdown (BattleScene.pos), así los ataques, Protect y
+	 *  los números siguen cayendo encima de cada uno.
+	 * ------------------------------------------------------------------ */
+	var SEPARAR = 1.35;
+	function separarDobles() {
+		var BS = window.BattleScene;
+		if (!BS || !BS.prototype || !BS.prototype.pos || BS.prototype.pos.__thor) return;
+		var orig = BS.prototype.pos;
+		var nueva = function (loc, obj) {
+			try {
+				var gt = this.battle && this.battle.gameType;
+				if (loc && loc.x && (gt === 'doubles' || gt === 'multi')) {
+					var copia = {};
+					for (var k in loc) copia[k] = loc[k];
+					copia.x = loc.x * SEPARAR;
+					return orig.call(this, copia, obj);
+				}
+			} catch (e) { /* nada */ }
+			return orig.apply(this, arguments);
+		};
+		nueva.__thor = true;
+		BS.prototype.pos = nueva;
+	}
+	separarDobles();
+	setInterval(separarDobles, 1000);
+
 	/** Dobles: al elegir a quién atacar, la eficacia en grande sobre cada Pokémon (x2, x½, x0...). */
 	function eficaciaObjetivos(room, eligiendo) {
 		var cont = salaEl(room);
 		if (!cont) return;
 		var btns = cont.querySelectorAll('.switchmenu button[data-tooltip^="activepokemon|"]');
-		var tipo = null, b = room.battle;
+		var tipo = null, b = room.battle, cur = null;
 		if (eligiendo) {
 			try {
-				var cur = room.choices && room.choices.current;
+				cur = room.choices && room.choices.current;
 				var req = room.choices.currentMoveRequest();
 				var mv = cur && cur.move && req && req.moves[cur.move - 1];
 				var mov = mv && b.dex.moves.get(mv.id || mv.move);
@@ -1016,6 +1097,11 @@
 					var f = eficaciaPorTabla(b, tipo, poke);
 					if (f !== null) et = f === 0 ? 'x0' : f <= 0.25 ? 'x¼' : f < 1 ? 'x½' : f >= 4 ? 'x4' : f > 1 ? 'x2' : 'x1';
 				}
+			}
+			// daño de ese ataque contra ese rival (lo calcula la pantalla de abajo)
+			if (et && tipo && t[1] === '1' && dos.danosObj && cur && cur.move) {
+				var dd = (dos.danosObj[cur.move - 1] || {})[poke.speciesForme || poke.species];
+				if (dd) et += ' · ' + dd;
 			}
 			if (et) { if (btns[i].getAttribute('data-thor-ef') !== et) btns[i].setAttribute('data-thor-ef', et); }
 			else if (btns[i].hasAttribute('data-thor-ef')) btns[i].removeAttribute('data-thor-ef');
@@ -1920,7 +2006,11 @@
 		var clima = /rain|primordial/.test(w) ? 'lluvia' : /sand/.test(w) ? 'arena' : /snow|hail/.test(w) ? 'nieve' : /sun|desolate/.test(w) ? 'sol' : '';
 		if (clima) battleEl.setAttribute('data-sd-clima', clima); else battleEl.removeAttribute('data-sd-clima');
 		if (clima && !battleEl.querySelector(':scope > .sd-clima-fx')) battleEl.appendChild(el('div', 'sd-clima-fx'));
-		var cajas = { 'sd-campo': izq, 'sd-lado-rival': rival, 'sd-lado-yo': yo };
+		// todo junto arriba a la izquierda: clima y campo, luego el rival («Foe») y tú («You»)
+		var todo = (izq ? '<div class="sd-fila">' + izq + '</div>' : '') +
+			(rival ? '<div class="sd-fila"><span class="sd-quien">Foe</span>' + rival + '</div>' : '') +
+			(yo ? '<div class="sd-fila"><span class="sd-quien">You</span>' + yo + '</div>' : '');
+		var cajas = { 'sd-campo': todo, 'sd-lado-rival': '', 'sd-lado-yo': '' };
 		for (var k in cajas) {
 			var e2 = battleEl.querySelector(':scope > .' + k);
 			if (!e2) { e2 = el('div', k); battleEl.appendChild(e2); }
@@ -2137,6 +2227,7 @@
 		}
 		if (m.accion) accion(m.accion);
 		if (Array.isArray(m.danos)) dos.danos = m.danos;
+		if (Array.isArray(m.danosObj)) dos.danosObj = m.danosObj;
 		if (m.restablecer) { dos.reset++; enviarEstado(true); toast('Calculator reset', 1200); }
 		if (typeof m.nota === 'string' && m.id) { guardarNota(m.id, m.nota); dos.ultimo = ''; enviarEstado(true); }
 	}

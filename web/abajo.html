@@ -660,36 +660,44 @@
 
   /* Daño de cada ataque para ponerlo en los botones de arriba ("45–53%", "KO", "KO?"). */
   var ultimosDanos = '';
+  function textoDano(d, vida) {
+    if (!d || d.estado || d.mult === 0 || !(d.max > 0)) return '';   // estado, inmune o daño fijo: nada
+    if (d.min >= vida) return 'KO';
+    if (d.max >= vida) return 'KO?';
+    return pct(d.min) + '–' + pct(d.max) + '%';
+  }
+  /* Daño de cada ataque para arriba: en individuales va en los botones ("45–53%", "KO");
+     en dobles, al elegir objetivo, el daño contra cada rival. */
   function danosParaArriba(c) {
-    var out = [];
+    var out = [], obj = [];
     try {
       if (calc && c && c.ataques && c.ataques.length) {
         var gen = generacion(c);
         var mio = miActivo(c);
-        var rival = (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; })[0];
-        var vivos = (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; }).length;
-        if (gen && mio && rival && vivos === 1) {
+        var rivales = (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; });
+        if (gen && mio && rivales.length) {
           cargarSets(c.formato);
-          var aj = ajustesRival(c, rival);
-          var a = ajustes[rival.especie];
-          var yoP = miPokemonCalc(gen, c, mio, boostsCon(c.yo.boosts, a.misBoosts), c.tera ? mio.teraTipo : mio.tera);
-          var suP = rivalPokemonCalc(gen, rival, aj, boostsCon(rival.boosts, a.susBoosts));
-          var campo = campoCalc(c, a);
-          if (yoP && suP) out = c.ataques.map(function (m) {
-            var d = dano(gen, yoP, suP, nombreDato(gen, 'moves', m.id || m.nombre), campo);
-            if (!d || d.estado) return '';
-            if (d.mult === 0) return '';
-            if (!(d.max > 0)) return '';   // daño fijo (Super Fang, Seismic Toss…): sin porcentaje
+          var campo0 = null;
+          rivales.forEach(function (rival, n) {
+            var aj = ajustesRival(c, rival);
+            var a = ajustes[rival.especie];
+            var yoP = miPokemonCalc(gen, c, mio, boostsCon(c.yo.boosts, a.misBoosts), c.tera ? mio.teraTipo : mio.tera);
+            var suP = rivalPokemonCalc(gen, rival, aj, boostsCon(rival.boosts, a.susBoosts));
+            var campo = campoCalc(c, a);
+            if (!yoP || !suP) return;
             var vida = typeof rival.hp === 'number' ? rival.hp : 100;
-            if (d.min >= vida) return 'KO';
-            if (d.max >= vida) return 'KO?';
-            return pct(d.min) + '–' + pct(d.max) + '%';
+            c.ataques.forEach(function (m, i) {
+              var txt = textoDano(dano(gen, yoP, suP, nombreDato(gen, 'moves', m.id || m.nombre), campo), vida);
+              if (!obj[i]) obj[i] = {};
+              if (txt) obj[i][rival.especie] = txt;
+              if (rivales.length === 1) out[i] = txt;
+            });
           });
         }
       }
-    } catch (e) { out = []; }
-    var j = JSON.stringify(out);
-    if (j !== ultimosDanos) { ultimosDanos = j; enviarArriba({ danos: out }); }
+    } catch (e) { out = []; obj = []; }
+    var j = JSON.stringify([out, obj]);
+    if (j !== ultimosDanos) { ultimosDanos = j; enviarArriba({ danos: out, danosObj: obj }); }
   }
 
   function efectividad(gen, tipo, df) {
