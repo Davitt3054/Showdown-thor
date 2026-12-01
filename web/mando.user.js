@@ -158,7 +158,7 @@
 		'<small id="tg-modo"></small>' +
 		'<small id="tg-info"></small>' +
 		'<small id="tg-wake"></small>' +
-		'<small>Hold Select (or press B) to close</small></div>');
+		'<small>Hold Select (or press B) to close · version 2026-12-02</small></div>');
 	help.id = 'tg-help';
 
 	function mountUI() {

@@ -150,8 +150,10 @@
   .pk-pie button { flex: 1; text-align: center; }
   /* CALCULADORA a pantalla justa (sin bajar con el dedo): cabecera / medio / lista que usa el resto */
   #vista.fija { overflow: hidden; padding: 6px 8px 6px; }
-  .calc-fija { height: 100%; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 5px; }
-  .calc-fija .resumen-turno { margin: 0; padding: 4px 8px 5px 10px; font-size: 12.5px; line-height: 1.3; max-height: 28dvh; overflow: hidden; }
+  .calc-fija, .tab-fija { height: 100%; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  .calc-fija > *, .tab-fija > * { flex: none; }
+  .calc-fija > .cc-lista { flex: 1 1 auto; }
+  .tab-fija .resumen-turno, .calc-fija .resumen-turno { margin: 0; padding: 4px 8px 5px 10px; font-size: 12.5px; line-height: 1.3; max-height: 28dvh; overflow: hidden; }
   .calc-fija .cc-cab { margin: 0; }
   .cc-medio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
   .cc-medio .rejilla { margin: 0; gap: 5px; }
@@ -181,6 +183,65 @@
   .cc-lista .cc-n { font-size: 14px; }
   .cc-lista .cc-p, .cc-lista .cc-xv { font-size: 15px; }
   .cc-mov.peligro { background: linear-gradient(90deg, rgba(224, 87, 78, .22), rgba(224, 87, 78, .06)); border-color: #8a2f29; }
+  /* píldoras de ataque y de datos */
+  .pmov { display: inline-flex; align-items: center; justify-content: center; min-width: 0; padding: 2px 8px; border-radius: 7px; border: 1.5px solid var(--c); color: var(--c);
+    background: rgba(255,255,255,.03); font: 700 12.5px/1.2 var(--letra); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmov.prob { border-style: dashed; opacity: .9; }
+  .pdat { display: inline-block; padding: 1px 7px; border-radius: 7px; border: 1.5px solid #4b5160; font-size: 11.5px; color: var(--suave); white-space: nowrap; }
+  .pdat.prob { border-style: dashed; }
+  .pdat b { color: var(--texto); }
+  .vacio2 { opacity: .55; }
+  .pokeball { flex: none; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#3a3f4a 46%, #111 46% 54%, #2a2e37 54%); border: 2px solid #111; box-shadow: inset 0 0 0 7px transparent; position: relative; }
+  .pokeball::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #2a2e37; border: 2px solid #111; }
+  /* RIVAL */
+  .rv-arriba { display: flex; align-items: center; gap: 8px; }
+  .rv-arriba .leyenda { margin: 0; font-size: 11px; white-space: nowrap; }
+  .rv-vel { flex: 1; min-width: 0; text-align: right; font-size: 11.5px; color: var(--suave); }
+  .rv-vel.rapido span { color: #ffb15c; } .rv-vel.lento span { color: #7fd99a; }
+  .rv-pista { position: relative; height: 6px; margin: 2px 0 3px; border-radius: 3px; background: #2a2e37; }
+  .rv-pista i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4f8fe0, #e9b44c); }
+  .rv-pista b { position: absolute; top: -4px; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: #fff; }
+  .tab-fija > .orden { margin: 0; font-size: 12px; white-space: nowrap; overflow-x: auto; }
+  .rv-ficha { display: flex; gap: 8px; padding: 7px 8px; border-radius: 12px; background: var(--fila); border: 1.5px solid #3d6fa8; box-shadow: 0 0 12px rgba(79, 143, 224, .18); }
+  .rv-ficha.ko { opacity: .6; }
+  .rv-izq { display: flex; gap: 7px; min-width: 0; flex: 0 0 44%; }
+  .rv-izq .circulo { width: 44px; height: 44px; }
+  .rv-izq small { display: block; color: var(--suave); font-size: 11.5px; }
+  .rv-nom { display: block; font: italic 700 19px/1.05 var(--titulo); }
+  .rv-izq .tiposFila { margin: 3px 0; }
+  .rv-der { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .rv-datos { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rv-movs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .rv-tit { font: 700 12px/1 var(--letra); letter-spacing: .8px; color: var(--chip1); }
+  .rv-tit span { font-weight: 400; color: var(--suave); letter-spacing: 0; }
+  .rv-roster { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(46px, 64px)); gap: 5px; }
+  .rv-hueco { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 46px; height: 100%; padding: 4px 6px; border-radius: 10px; background: var(--fila); border: 1.5px solid var(--borde); color: var(--suave); font-size: 12px; text-align: left; cursor: pointer; }
+  .rv-hueco .circulo { width: 32px; height: 32px; }
+  .rv-hueco span b { display: block; color: var(--texto); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-hueco span { min-width: 0; }
+  .rv-hueco small { font-size: 10.5px; }
+  .rv-hueco.sel { border-color: #4f8fe0; box-shadow: 0 0 8px rgba(79, 143, 224, .35); }
+  .rv-hueco.ko { opacity: .45; }
+  /* TEAM: 6 a la vez en 2×3 */
+  .tm-grid { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .tm-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 5px 7px; border-radius: 11px; background: var(--fila); border: 1.5px solid var(--borde); }
+  .tm-card.activo { border-color: #4f8fe0; box-shadow: 0 0 10px rgba(79, 143, 224, .25); }
+  .tm-card.ko { opacity: .45; }
+  .tm-card.vacio2 { flex-direction: row; align-items: center; gap: 8px; color: var(--suave); }
+  .tm-cab { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tm-cab .circulo { width: 32px; height: 32px; }
+  .tm-t { flex: 1; min-width: 0; }
+  .tm-t b { display: block; font: italic 700 16px/1.05 var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-t small { display: block; font-size: 10.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-d { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .tm-d small { font: 700 11px/1 var(--titulo); color: #7fd99a; }
+  .tm-d small.amarilla { color: #e9c34c; } .tm-d small.roja { color: #f08a80; }
+  .tm-d .tipo { font-size: 9.5px; padding: 0 5px; }
+  .tm-act { padding: 1px 6px; border-radius: 5px; background: #2b4a75; color: #a9cdfa; font: 700 10px/1.3 var(--letra); letter-spacing: .5px; }
+  .tm-card .barra { margin: 0; height: 4px; }
+  .tm-datos { font-size: 10.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-movs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .tm-movs .pmov { font-size: 10.5px; padding: 1px 4px; border-radius: 6px; }
   /* historial: momentos clave */
   .hist .momentos { margin: 4px 0 2px; font-size: 13px; }
   .hist .momentos summary { cursor: pointer; color: var(--mostaza); font-weight: 700; }
@@ -997,49 +1058,62 @@
   /* ------------------------------------------------------------------ *
    *  RIVAL
    * ------------------------------------------------------------------ */
+  var rivalVer = '';   // el rival que se ve en grande (por defecto, el que está en el campo)
+  function tipoMov(gen, m) { try { var mv = gen && gen.moves.get(toId(m)); return mv && mv.type || ''; } catch (e) { return ''; } }
+  function pildoraMov(gen, m, seguro) {
+    var col = colorTipo(tipoMov(gen, m));
+    return '<span class="pmov' + (seguro ? '' : ' prob') + '" style="--c:' + col + '">' + esc(gen ? nombreDato(gen, 'moves', m) : m) + '</span>';
+  }
   function vistaRival() {
     var c = foto.combate;
     var lista = c.rival.equipo || [];
     if (!lista.length) return '<div class="vacio">No opposing Pokémon seen yet.</div>';
     cargarSets(c.formato);
     var gen = calc ? generacion(c) : null;
-    var mio = (c.yo.equipo || []).filter(function (p) { return p.activo; })[0];
-    var miVel = mio && mio.stats ? mio.stats.spe : 0;
-    var h = '<div class="leyenda"><span class="chip">this</span> = seen &nbsp; <span class="chip prob">this</span> = likely</div>' + (gen ? ordenVelocidad(gen, c) : '');
-    lista.slice().sort(function (x, y) { return (y.activo - x.activo) || (x.debilitado - y.debilitado); }).forEach(function (p) {
-      var aj = ajustesRival(c, p);
-      var color = colorTipo((p.tipos || [])[0]);
-      var vel = '', lineaVel = '';
-      var v = gen && !p.debilitado ? velocidadRival(gen, c, p, aj) : null;
-      if (v) {
-        var suMax = v.panueloSeguro ? Math.floor(v.max * 1.5) : v.max, suMin = v.panueloSeguro ? Math.floor(v.min * 1.5) : v.min;
-        var mios = (c.yo.equipo || []).filter(function (x) { return x.activo && !x.debilitado; });
-        var comp = mios.map(function (x) {
-          var mv = miVelocidad(c, x);
-          if (!mv) return '';
-          var q = suMin > mv ? 'faster than' : suMax < mv ? 'slower than' : 'ties or outspeeds';
-          return q + ' ' + (mios.length > 1 ? x.especie : 'you') + ' (' + mv + ')';
-        }).filter(Boolean);
-        if (comp.length) vel = '<em class="' + (/^slower/.test(comp[0]) && comp.every(function (t) { return /^slower/.test(t); }) ? 'lento' : '') + '">' + esc(comp.join(' · ')) + '</em>';
-        lineaVel = '<div class="stats"><span>' + esc(textoVel(v)) + '</span></div>';
-      }
-      h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab">' + dibujo(p.especie, color) +
-        '<strong>' + esc(p.especie) + '</strong><span>' + (p.debilitado ? 'fainted' : Math.round(p.hp) + '%' + (p.activo ? ' · active' : '')) +
-        (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' + vel + '</div>' +
-        '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : p.tipos) + (p.tera ? ' <small>(tera)</small>' : '') + '</div>' + lineaVel;
-      var chips = '';
-      (p.movs || []).forEach(function (m) { chips += '<span class="chip">' + esc(m) + '</span>'; });
-      aj.movsProbables.forEach(function (m) {
-        if (!(p.movs || []).some(function (v) { return toId(v) === toId(m); })) chips += '<span class="chip prob">' + esc(m) + '</span>';
-      });
-      chips += '<span class="chip' + (p.habilidad ? '' : ' prob') + '">Ability: ' + esc(aj.habilidad || '?') + '</span>';
-      chips += '<span class="chip' + (p.objeto ? '' : ' prob') + '">Item: ' + esc(aj.objeto || '?') + '</span>';
-      chips += '<span class="chip' + (p.tera ? '' : ' prob') + '">Tera: ' + esc(p.tera ? nombreTipo(p.tera) : 'not used') + '</span>';
-      h += '<div style="margin-top:4px">' + chips + '</div></div>';
+    var p = lista.filter(function (x) { return x.especie === rivalVer; })[0] || lista.filter(function (x) { return x.activo && !x.debilitado; })[0] || lista[0];
+    var aj = ajustesRival(c, p);
+    var color = colorTipo((p.tipos || [])[0]);
+    var h = '<div class="tab-fija">';
+    // arriba: leyenda, orden de turno y barra de velocidad
+    var v = gen && !p.debilitado ? velocidadRival(gen, c, p, aj) : null;
+    var mio = miActivo(c), mv = mio ? miVelocidad(c, mio) : 0;
+    var barra = '';
+    if (v && mv) {
+      var su = v.panueloSeguro ? Math.floor(v.max * 1.5) : v.max;
+      var q = su > mv ? 'faster than you' : su < mv ? 'slower than you' : 'speed tie with you';
+      var tope = Math.max(su, mv) * 1.15;
+      barra = '<div class="rv-vel ' + (su > mv ? 'rapido' : su < mv ? 'lento' : '') + '"><div class="rv-pista"><i style="width:' + Math.round(su / tope * 100) + '%"></i>' +
+        '<b style="left:' + Math.round(mv / tope * 100) + '%"></b></div><span>' + esc(p.especie) + ' ' + su + ' · ' + q + ' (' + mv + ')</span></div>';
+    }
+    h += '<div class="rv-arriba"><div class="leyenda"><span class="chip">this</span> = seen <span class="chip prob">this</span> = likely</div>' + barra + '</div>';
+    if (gen) h += ordenVelocidad(gen, c);
+    // su ficha
+    var vistos = (p.movs || []);
+    var movs = vistos.map(function (m) { return pildoraMov(gen, m, true); });
+    aj.movsProbables.forEach(function (m) {
+      if (movs.length < 4 && !vistos.some(function (x) { return toId(x) === toId(m); })) movs.push(pildoraMov(gen, m, false));
     });
-    var faltan = (c.rival.total || 6) - lista.length;
-    if (faltan > 0) h += '<div class="vacio" style="padding:8px">' + faltan + ' not seen yet</div>';
+    h += '<div class="rv-ficha' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
+      '<div class="rv-izq">' + dibujo(p.especie, color) +
+      '<div><b class="rv-nom">' + esc(p.especie) + '</b><small>' + (p.debilitado ? 'fainted' : Math.round(p.hp) + '%' + (p.activo ? ' · active' : '')) +
+      (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</small>' +
+      '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : p.tipos) + '</div>' +
+      (v ? '<small>' + esc(textoVel(v)) + '</small>' : '') + '</div></div>' +
+      '<div class="rv-der"><div class="rv-datos">' +
+      '<span class="pdat' + (p.habilidad ? '' : ' prob') + '">Ability: <b>' + esc(aj.habilidad || '?') + '</b></span>' +
+      '<span class="pdat' + (p.objeto ? '' : ' prob') + '">Item: <b>' + esc(aj.objeto || '?') + '</b></span>' +
+      '<span class="pdat' + (p.tera ? '' : ' prob') + '">Tera: <b>' + esc(p.tera ? nombreTipo(p.tera) : 'not used') + '</b></span></div>' +
+      '<div class="rv-movs">' + (movs.join('') || '<small>No moves known.</small>') + '</div></div></div>';
+    // sus 6 huecos
+    var total = c.rival.total || 6;
+    h += '<div class="rv-tit">OPPONENT ROSTER <span>(' + lista.length + '/' + total + ' revealed' + (total > lista.length ? ' · ' + (total - lista.length) + ' not seen yet' : '') + ')</span></div><div class="rv-roster">';
+    for (var i = 0; i < total; i++) {
+      var x = lista[i];
+      if (!x) { h += '<div class="rv-hueco vacio2"><span class="pokeball"></span><span>Unrevealed</span></div>'; continue; }
+      h += '<button class="rv-hueco' + (x === p ? ' sel' : '') + (x.debilitado ? ' ko' : '') + '" data-rivalver="' + esc(x.especie) + '">' + dibujo(x.especie, colorTipo((x.tipos || [])[0])) +
+        '<span><b>' + esc(x.especie) + '</b><small>' + (x.debilitado ? 'fainted' : x.activo ? 'active · ' + Math.round(x.hp) + '%' : Math.round(x.hp) + '%') + '</small></span></button>';
+    }
+    h += '</div></div>';
     return h;
   }
 
@@ -1052,27 +1126,28 @@
     var lista = c.yo.equipo || [];
     if (!lista.length) return '<div class="vacio">Your team will show here when the battle starts.</div>';
     var gen = calc ? generacion(c) : null;
-    var h = '';
-    lista.forEach(function (p) {
+    var h = '<div class="tab-fija"><div class="tm-grid">';
+    for (var i = 0; i < 6; i++) {
+      var p = lista[i];
+      if (!p) { h += '<div class="tm-card vacio2"><span class="pokeball"></span><span>Slot ' + (i + 1) + '</span></div>'; continue; }
       var por = p.hpmax ? Math.round(p.hp / p.hpmax * 100) : 0;
       var tipos = [];
       try { var sp = gen && gen.species.get(toId(p.especie)); tipos = sp ? sp.types : []; } catch (e) { tipos = []; }
       var color = colorTipo(tipos[0]);
-      h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab">' + dibujo(p.especie, color) +
-        '<strong>' + esc(p.nombre || p.especie) + '</strong><span>Lv. ' + p.nivel + (p.activo ? ' · active' : '') +
-        (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' +
-        '<em class="lento">' + (p.debilitado ? 'fainted' : p.hp + '/' + p.hpmax) + '</em></div>' +
-        '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : tipos) + (p.tera ? ' <small>(tera)</small>' : '') + '</div>' +
+      var st = p.stats || {};
+      var clave = st.atk || st.spa ? ((st.spa > st.atk ? 'SpA ' + st.spa : 'Atk ' + st.atk) + ' · Spe ' + st.spe) : '';
+      var datos = [p.objeto ? (gen ? nombreDato(gen, 'items', p.objeto) : p.objeto) : '', p.habilidad ? (gen ? nombreDato(gen, 'abilities', p.habilidad) : p.habilidad) : '',
+        p.teraTipo ? 'Tera ' + nombreTipo(p.teraTipo) : ''].filter(Boolean).join(' · ');
+      h += '<div class="tm-card' + (p.activo ? ' activo' : '') + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
+        '<div class="tm-cab">' + dibujo(p.especie, color) +
+        '<div class="tm-t"><b>' + esc(p.nombre || p.especie) + '</b><small>Lv. ' + p.nivel + (clave ? ' · ' + clave : '') + '</small></div>' +
+        '<div class="tm-d">' + (p.activo ? '<span class="tm-act">ACTIVE</span>' : chipsTipos(p.tera ? [p.tera] : tipos)) +
+        '<small class="' + claseBarra(por) + '">' + (p.debilitado ? 'fainted' : p.hp + '/' + p.hpmax) + (p.estado ? ' ' + esc(String(p.estado).toUpperCase()) : '') + '</small></div></div>' +
         '<div class="barra"><i class="' + claseBarra(por) + '" style="width:' + por + '%"></i></div>' +
-        '<div style="margin-top:5px">' + (p.movs || []).map(function (m) { return '<span class="chip">' + esc(gen ? nombreDato(gen, 'moves', m) : m) + '</span>'; }).join('') + '</div>' +
-        '<div class="stats">' +
-        (p.objeto ? '<span>Item: <b>' + esc(gen ? nombreDato(gen, 'items', p.objeto) : p.objeto) + '</b></span>' : '') +
-        (p.habilidad ? '<span>Ability: <b>' + esc(gen ? nombreDato(gen, 'abilities', p.habilidad) : p.habilidad) + '</b></span>' : '') +
-        (p.teraTipo ? '<span>Tera: <b>' + esc(nombreTipo(p.teraTipo)) + '</b></span>' : '') +
-        (p.stats && p.stats.atk ? '<span>Atk <b>' + p.stats.atk + '</b> · Def <b>' + p.stats.def + '</b> · SpA <b>' + p.stats.spa + '</b> · SpD <b>' + p.stats.spd + '</b> · Spe <b>' + p.stats.spe + '</b></span>' : '') +
-        '</div></div>';
-    });
+        '<div class="tm-datos">' + esc(datos) + '</div>' +
+        '<div class="tm-movs">' + (p.movs || []).map(function (m) { return pildoraMov(gen, m, true); }).join('') + '</div></div>';
+    }
+    h += '</div></div>';
     return h;
   }
 
@@ -1296,6 +1371,7 @@
       var rs = foto.combate && foto.combate.resumen;
       if (pestana === 'chat') { pintarChat(); h = null; }
       else if (rs && pestana === 'calc') h = h.replace('<div class="calc-fija">', '<div class="calc-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
+      else if (rs && h.indexOf('<div class="tab-fija">') === 0) h = h.replace('<div class="tab-fija">', '<div class="tab-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
       else if (rs) h = '<div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>' + h;
     } else if (pant === 'buscando') h = vistaBuscando();
     else if (pant === 'fin') h = vistaFin();
@@ -1304,7 +1380,7 @@
 
     // con una lista abierta (Set, Item, Ability, Tera) no se repinta: si no, se cierra sola
     var listaAbierta = document.activeElement && document.activeElement.tagName === 'SELECT' && Date.now() - (window.__selAbierto || 0) < 20000;
-    $('vista').classList.toggle('fija', !!(enCombate && pestana === 'calc'));
+    $('vista').classList.toggle('fija', !!(enCombate && (pestana === 'calc' || ((pestana === 'rival' || pestana === 'equipo') && h && h.indexOf('<div class="tab-fija">') === 0))));
     if (h !== null && h !== ultimaVista && !listaAbierta) {
       var sc = $('vista').scrollTop;
       var lst = $('vista').querySelector('.cc-lista'), scl = lst ? lst.scrollTop : 0;
@@ -1341,6 +1417,7 @@
     if (!t) return;
     if (t.getAttribute('data-accion')) { enviarArriba({ accion: t.getAttribute('data-accion') }); return; }
     if (t.getAttribute('data-sdq')) { enviarArriba({ sdq: t.getAttribute('data-sdq') }); return; }
+    if (t.getAttribute('data-rivalver')) { rivalVer = t.getAttribute('data-rivalver'); ultimaVista = ''; pintar(); return; }
     if (t.getAttribute('data-rivalcalc')) { rivalCalc = t.getAttribute('data-rivalcalc'); ultimaVista = ''; pintar(); return; }
     if (t.parentNode.id === 'pestanas' && t.getAttribute('data-p')) {
       pestana = t.getAttribute('data-p');
