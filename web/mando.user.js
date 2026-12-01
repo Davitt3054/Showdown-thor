@@ -139,7 +139,7 @@
 		'<b>B</b> back / undo your choice<br>' +
 		'<b>X</b> team (switch)<br>' +
 		'<b>Y</b> Tera<br>' +
-		'<b>R2</b> info (foe first) · <b style="min-width:0">L2</b> info (your moves)<br>' +
+		'<b>L2</b> Pokémon info · <b style="min-width:0">R2</b> move info<br>' +
 		'<b>L1 / R1</b> bottom screen tabs<br>' +
 		'<b>Start</b> Home ⇄ battle<br>' +
 		'<b>Select</b> hold = help<br>' +
@@ -649,6 +649,7 @@
 	 *  La ficha sale siempre arriba a la izquierda (la de Showdown, en oscuro).
 	 * ------------------------------------------------------------------ */
 	var NOMBRE_FILA = ['FOE', 'YOU', 'YOUR MOVES'];
+	var AYUDA_INFO = { pokes: '▲▼ foe/you · ◀▶ next · L2/B exit', movs: 'D-pad: moves · R2/B exit' };
 	function filasInfo(room) {
 		var b = room.battle, filas = [[], [], []];
 		var fs = b.farSide, ns = b.nearSide;
@@ -705,6 +706,7 @@
 		if (!room || !room.battle || !state.info) { cerrarInfo(); return; }
 		var filas = filasInfo(room);
 		var f = state.info.fila;
+		if (state.info.modo === 'pokes' && f === 2) f = state.info.fila = 0;
 		if (!filas[f].length) { f = [0, 1, 2].filter(function (x) { return filas[x].length; })[0]; if (f == null) { cerrarInfo(); return; } state.info.fila = f; }
 		var fila = filas[f];
 		state.info.i = Math.max(0, Math.min(state.info.i, fila.length - 1));
@@ -723,14 +725,16 @@
 		infoLuz = elementoInfo(room, it);
 		if (infoLuz) infoLuz.classList.add('thor-info-luz');
 		var nombre = it.t === 'oculto' ? '?' : it.t === 'mov' ? (it.m.move || it.m.id) : it.t === 'mio' ? String(it.sp.ident || '').replace(/^p\d: /, '') : it.p.speciesForme;
-		toast('ℹ ' + NOMBRE_FILA[f] + ' · ' + (state.info.i + 1) + '/' + fila.length + ' · ' + nombre + ' · ▲▼ row · ◀▶ next · R2/B exit', 0);
+		toast('ℹ ' + NOMBRE_FILA[f] + ' · ' + (state.info.i + 1) + '/' + fila.length + ' · ' + nombre + ' · ' + AYUDA_INFO[state.info.modo], 0);
 	}
-	function abrirInfo(fila) {
+	function abrirInfo(modo) {
 		if (state.inspect) setInspect(false);
 		hideTooltip();
-		state.info = { fila: fila, i: 0 };
+		var fila = modo === 'movs' ? 2 : 0;
+		state.info = { modo: modo, fila: fila, i: 0 };
 		var room = salaCombate();
-		// L2 empieza en el ataque marcado
+		if (modo === 'movs' && !filasInfo(room)[2].length) { state.info = null; toast('No moves to show now', 1200); return; }
+		// R2 empieza en el ataque marcado
 		if (fila === 2 && state.cur && state.cur.matches && state.cur.matches('.movebutton')) {
 			var mm = /^\/move (\d)/.exec(state.cur.getAttribute('data-cmd') || '');
 			if (mm) state.info.i = +mm[1] - 1;
@@ -744,24 +748,25 @@
 		var room = salaCombate();
 		if (!room) { cerrarInfo(); return; }
 		var filas = filasInfo(room);
-		if (dir === 'up' || dir === 'down') {
-			var f = state.info.fila;
-			for (var n = 0; n < 3; n++) {
-				f = (f + (dir === 'down' ? 1 : 2)) % 3;
-				if (filas[f].length) break;
-			}
-			state.info.fila = f; state.info.i = 0;
+		if (state.info.modo === 'movs') {
+			// los 4 ataques en 2×2, como los botones: ◀▶ de lado, ▲▼ arriba/abajo
+			var lenM = filas[2].length || 1, paso = dir === 'left' ? -1 : dir === 'right' ? 1 : 2;
+			state.info.i = (state.info.i + paso + lenM * 2) % lenM;
+		} else if (dir === 'up' || dir === 'down') {
+			var f = state.info.fila === 0 ? 1 : 0;
+			if (filas[f].length) { state.info.fila = f; state.info.i = 0; }
 		} else {
 			var len = filas[state.info.fila].length || 1;
 			state.info.i = (state.info.i + (dir === 'right' ? 1 : len - 1)) % len;
 		}
 		pintarInfo();
 	}
-	function cerrarInfo() {
+	function cerrarInfo(cambiando) {
 		state.info = null;
 		if (infoLuz) { infoLuz.classList.remove('thor-info-luz'); infoLuz = null; }
 		quitarFichaPropia();
 		hud.classList.remove('on', 'abajo');
+		if (cambiando) return;
 		var antes = state.antesInfo; state.antesInfo = null;
 		if (antes && antes.isConnected) { setCur(antes); state.cursorOn = true; }
 	}
@@ -2089,7 +2094,12 @@
 		var r = box && shown(box.parentNode) ? box.getBoundingClientRect() : null;
 		if (!r || r.width < 50) { if (!b.hidden) b.hidden = true; return; }
 		if (b.hidden) b.hidden = false;
-		var left = Math.round(r.left) + 'px', top = Math.round(r.top + Math.max(0, (r.height - 26) / 2)) + 'px';
+		// a la derecha, justo a la izquierda de Tera (a la izquierda tapaba la barra de vida de tu Pokémon)
+		var tera = box.querySelector('label.megaevo');
+		var tr = tera && shown(tera) ? tera.getBoundingClientRect() : null;
+		var ancho = b.offsetWidth || 110;
+		var x = tr ? tr.left - ancho - 8 : r.right - ancho;
+		var left = Math.round(Math.max(r.left, x)) + 'px', top = Math.round(r.top + Math.max(0, (r.height - 26) / 2)) + 'px';
 		if (b.style.left !== left) b.style.left = left;
 		if (b.style.top !== top) b.style.top = top;
 	}
@@ -2778,11 +2788,13 @@
 		if (ctx === 'titulo') { cerrarTitulo(); return; }
 		// MODO INFO: R2 / L2 / B / A salen; el resto no hace nada (la cruceta va por cruceta())
 		if (state.info) {
+			var otro = (nombre === 'L2' && state.info.modo === 'movs') || (nombre === 'R2' && state.info.modo === 'pokes');
+			if (otro) { cerrarInfo(true); abrirInfo(nombre === 'L2' ? 'pokes' : 'movs'); return; }
 			if (nombre === 'R2' || nombre === 'L2' || nombre === 'B' || nombre === 'A') cerrarInfo();
 			return;
 		}
 		if ((nombre === 'R2' || nombre === 'L2') && esCombate(ps() && ps().room) && ctx !== 'fin' && ctx !== 'fin-oculto' && ctx !== 'popup') {
-			abrirInfo(nombre === 'R2' ? 0 : 2);
+			abrirInfo(nombre === 'L2' ? 'pokes' : 'movs');
 			return;
 		}
 		// L1 / R1: pestañas de la pantalla de abajo (sin ella: formato en el inicio, salas en el resto)
@@ -2948,7 +2960,13 @@
 		var nombres = ['A', 'B', 'X', 'Y', 'L1', 'R1', 'L2', 'R2', 'L3', 'R3'];
 		for (var i = 0; i < nombres.length; i++) {
 			var n = nombres[i];
-			if (edge(n, down(pad, BTN[n]), now)) { touched(n === 'L3'); pulsar(n); }
+			var abajo = down(pad, BTN[n]);
+			// gatillos (L2/R2): si ya estaba pulsado, sigue pulsado hasta soltarlo de verdad (así no «rebota»)
+			if ((n === 'L2' || n === 'R2') && prev[n] && !abajo) {
+				var gb = pad.buttons[BTN[n]];
+				if (gb && gb.value > 0.25) abajo = true;
+			}
+			if (edge(n, abajo, now)) { touched(n === 'L3'); pulsar(n); }
 		}
 		if (edge('START', down(pad, BTN.START), now)) {
 			touched();
@@ -2986,6 +3004,7 @@
 		pintar();
 		if (!state.lastInput) return;
 		if (Date.now() - state.lastInput > IDLE_AUTOFOCUS) return;
+		if (state.info || state.inspect) return;
 		ensureCur();
 	}, 250);
 
