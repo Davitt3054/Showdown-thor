@@ -1216,7 +1216,9 @@
     else if (foto.equipoAyuda) { h = '<div class="sdq">' + foto.equipoAyuda + '</div>'; pie = '<span>Tap Summary, Complete or Speed</span><span>L1 / R1: tabs</span>'; }
     else { h = vistaInicio(); pie = '<span>A on top: battle</span><span>L1 / R1: tabs</span>'; }
 
-    if (h !== null && h !== ultimaVista) {
+    // con una lista abierta (Set, Item, Ability, Tera) no se repinta: si no, se cierra sola
+    var listaAbierta = document.activeElement && document.activeElement.tagName === 'SELECT' && Date.now() - (window.__selAbierto || 0) < 20000;
+    if (h !== null && h !== ultimaVista && !listaAbierta) {
       var sc = $('vista').scrollTop;
       $('vista').innerHTML = h;
       $('vista').scrollTop = sc;
@@ -1296,6 +1298,11 @@
       ultimaVista = ''; pintar();
     }
   });
+  // al tocar una lista se apunta la hora: mientras esté abierta, no se repinta la vista
+  ['pointerdown', 'focusin'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { if (e.target && e.target.tagName === 'SELECT') window.__selAbierto = Date.now(); }, true);
+  });
+  document.addEventListener('focusout', function (e) { if (e.target && e.target.tagName === 'SELECT') { window.__selAbierto = 0; setTimeout(function () { ultimaVista = ''; pintar(); }, 50); } }, true);
   document.addEventListener('change', function (ev) {
     var s = ev.target.closest('select[data-campo]');
     if (!s) return;
@@ -1304,6 +1311,8 @@
     var a = ajustes[rival.especie] || (ajustes[rival.especie] = {});
     a[s.getAttribute('data-campo')] = s.value;
     if (s.getAttribute('data-campo') === 'set') { delete a.objeto; delete a.habilidad; }
+    try { s.blur(); } catch (e) { /* nada */ }
+    window.__selAbierto = 0;
     ultimaVista = ''; pintar();
   });
   function rivalActivo() {

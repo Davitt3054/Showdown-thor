@@ -35,8 +35,8 @@ La explicación de abajo es de la app de la **Thor**.
 | B | volver / deshacer la elección |
 | X | equipo para cambiar |
 | Y | Tera |
-| R2 | inspeccionar los Pokémon del campo |
-| L2 | ficha de tus Pokémon, uno tras otro |
+| R2 | modo Info, empezando por el rival (▲▼ fila: rival · tú · tus ataques; ◀▶ siguiente; R2/B salir) |
+| L2 | modo Info, empezando por tus ataques |
 | L1 / R1 | pestañas de la pantalla de abajo |
 | Start | Inicio ⇄ combate |
 | Select | mantener = ayuda |
