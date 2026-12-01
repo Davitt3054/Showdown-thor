@@ -62,7 +62,11 @@
 	var CARTEL_MS = 1700;
 
 	// v8: nuestros 8 fondos de píxel (web/fondos/). Se turnan solo estos: uno por combate.
-	var FONDOS = ['pradera', 'mar', 'montana', 'ruinas', 'bambu', 'canon', 'coliseo', 'volcan'].map(function (n) {
+	// (Quitados de los combates: con la lista vacía el combate usa los fondos propios de Showdown
+	//  y se desactivan los ajustes de suelo hechos para estos 8. Para volver a ponerlos,
+	//  rellenar la lista con los nombres de web/fondos/.)
+	var FONDOS_NOMBRES = [];
+	var FONDOS = FONDOS_NOMBRES.map(function (n) {
 		return 'https://raw.githubusercontent.com/Davitt3054/Showdown-thor/main/movil/web/fondos/fondo-' + n + '.webp';
 	});
 
@@ -161,6 +165,7 @@
 	 * ------------------------------------------------------------------ */
 	function alturaV19() {
 		var BS = window.BattleScene;
+		if (!FONDOS.length) return;   // sin nuestros fondos, Showdown coloca a los Pokémon como siempre
 		if (!BS || !BS.prototype || !BS.prototype.pos || BS.prototype.pos.__v19) return;
 		var orig = BS.prototype.pos;
 		var nueva = function (loc, obj) {
