@@ -104,6 +104,50 @@
   .contra { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 12px 8px; font-size: 13px; color: var(--suave); }
   .contra button { padding: 5px 14px; border-radius: 999px; border: 1.5px solid var(--borde); background: var(--marino2); color: var(--texto); font: italic 700 16px/1 var(--titulo); }
   .contra button.on { background: var(--mostaza); border-color: var(--mostaza); color: var(--oscuro); }
+  /* CALCULADORA v2 (diseño de David): cabecera con dibujo, recuadros con color propio, barritas de daño */
+  .cc-cab { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: 6px 2px 4px; }
+  .cc-cab .circulo { width: 34px; height: 34px; }
+  .cc-nom { font: italic 700 20px/1 var(--titulo); letter-spacing: .3px; }
+  .cc-vel { margin-left: auto; font-size: 13px; color: var(--suave); }
+  .cc-vel b { color: var(--texto); }
+  .celda { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border-width: 1.5px; border-left-width: 4px; }
+  .celda.c-set { border-color: #4b5a78; --acento: #8fa3c8; }
+  .celda.c-objeto { border-color: #5b4680; --acento: #b48cf0; }
+  .celda.c-habilidad { border-color: #2f6660; --acento: #5fc8c0; }
+  .celda.c-tera { border-color: #6e5a26; --acento: #e9b44c; }
+  .celda { border-left-color: var(--acento) !important; background: linear-gradient(90deg, rgba(255,255,255,.03), transparent 60%), var(--fila); }
+  .celda label { color: var(--acento); font-weight: 700; }
+  .celda.tu { box-shadow: 0 0 0 1.5px var(--mostaza) inset; }
+  .celda:active { filter: brightness(1.2); }
+  .cc-sec { margin: 10px 2px 5px; font: 700 13px/1 var(--letra); letter-spacing: 1px; color: #7fb6ff; }
+  .cc-sec.rival { color: #ff8f84; }
+  .cc-sec span { font-weight: 400; letter-spacing: 0; color: var(--suave); }
+  .cc-mov { display: flex; align-items: center; gap: 8px; min-height: 42px; margin: 0 0 6px; padding: 4px 8px 4px 10px;
+    border-radius: 10px; background: var(--fila); border: 1.5px solid var(--borde); border-left: 5px solid var(--tipo); }
+  .cc-mov.prob { border-style: dashed; border-left-style: solid; opacity: .92; }
+  .cc-ico { flex: none; width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,.35); }
+  .cc-n { flex: 1; min-width: 0; font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cc-n small { font-weight: 400; font-size: 11px; color: var(--suave); }
+  .cc-n small.tu { color: var(--mostaza); }
+  .cc-xv { flex: none; width: 30px; text-align: right; font: 700 16px/1 var(--titulo); color: var(--chip1); }
+  .cc-xv.bien { color: #7fd99a; } .cc-xv.mal { color: #f08a80; }
+  .cc-p { flex: none; width: 92px; text-align: right; font: 700 16px/1.1 var(--titulo); }
+  .cc-barra { display: block; height: 4px; margin-top: 3px; border-radius: 2px; background: #2a2e37; overflow: hidden; }
+  .cc-barra i { display: block; height: 100%; background: var(--tipo); }
+  .cc-mov.recibe .cc-barra i { background: #e0574e; }
+  .cc-mov .insignia { width: 64px; }
+  .cc-x { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--borde); background: #2a2e37; color: var(--suave); font-size: 13px; cursor: pointer; }
+  .cc-mas { display: block; width: 100%; margin: 2px 0 10px; padding: 9px; border-radius: 10px; border: 1.5px dashed #6b7697; background: none; color: var(--chip1); font: 700 14px/1 var(--letra); cursor: pointer; }
+  /* lista propia */
+  #picker { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(5, 6, 9, .72); }
+  #picker[hidden] { display: none; }
+  .pk-caja { width: 100%; max-height: 100%; display: flex; flex-direction: column; border-radius: 14px; background: #191c22; border: 1.5px solid #30353f; box-shadow: 0 12px 30px rgba(0,0,0,.6); }
+  .pk-tit { padding: 12px 14px 8px; font: italic 700 20px/1 var(--titulo); }
+  .pk-ops { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 4px 12px 10px; }
+  .pk-ops button, .pk-pie button { min-height: 44px; padding: 6px 10px; border-radius: 10px; border: 1.5px solid var(--borde); background: var(--marino2); color: var(--texto); font: 700 15px/1.15 var(--letra); text-align: left; cursor: pointer; }
+  .pk-ops button:active, .pk-pie button:active { border-color: var(--mostaza); }
+  .pk-pie { display: flex; gap: 8px; padding: 8px 12px 12px; border-top: 1px solid var(--borde); }
+  .pk-pie button { flex: 1; text-align: center; }
   /* historial: momentos clave */
   .hist .momentos { margin: 4px 0 2px; font-size: 13px; }
   .hist .momentos summary { cursor: pointer; color: var(--mostaza); font-weight: 700; }
@@ -563,20 +607,23 @@
     var r = rol ? s.roles[rol] : null;
     var res = { set: rol || '', roles: roles, nivel: rival.nivel || (s && s.level) || 100, origen: {} };
     function elige(campo, visto, lista) {
-      if (visto) { res[campo] = visto; res.origen[campo] = 'visto'; return; }
       if (a[campo] !== undefined) { res[campo] = a[campo]; res.origen[campo] = 'tu'; return; }
+      if (visto) { res[campo] = visto; res.origen[campo] = 'visto'; return; }
       res[campo] = lista && lista.length ? lista[0] : '';
       res.origen[campo] = 'prob';
     }
     elige('objeto', rival.objeto, r && r.items);
     elige('habilidad', rival.habilidad, r && r.abilities);
-    if (rival.tera) { res.tera = rival.tera; res.origen.tera = 'visto'; }
-    else if (a.tera !== undefined) { res.tera = a.tera; res.origen.tera = 'tu'; }
+    if (a.tera !== undefined) { res.tera = a.tera; res.origen.tera = 'tu'; }
+    else if (rival.tera) { res.tera = rival.tera; res.origen.tera = 'visto'; }
     else { res.tera = ''; res.origen.tera = 'visto'; }
     res.listaObjetos = (r && r.items || []).slice();
     res.listaHabilidades = (r && r.abilities || []).slice();
     res.listaTeras = (r && r.teraTypes || []).slice();
     res.movsProbables = (r && r.moves || []).slice();
+    // todos los ataques posibles de todos sus sets (para «+ Add move»)
+    res.movsPosibles = [];
+    roles.forEach(function (k) { (s.roles[k].moves || []).forEach(function (m) { if (res.movsPosibles.indexOf(m) < 0) res.movsPosibles.push(m); }); });
     res.evs = r && r.evs; res.ivs = r && r.ivs;
     return res;
   }
@@ -713,18 +760,18 @@
 
   function insigniaAtaque(d) {
     if (!d || d.estado) return '<span class="insignia">—</span>';
-    if (d.minAbs >= d.actual) return '<span class="insignia debilita">LO DEBILITA</span>';
-    if (d.maxAbs >= d.actual) return '<span class="insignia debilita" style="opacity:.8">a veces</span>';
+    if (d.minAbs >= d.actual) return '<span class="insignia debilita">KO</span>';
+    if (d.maxAbs >= d.actual) return '<span class="insignia debilita" style="opacity:.8">KO?</span>';
     if (d.maxAbs <= 0) return '<span class="insignia">none</span>';
     var golpes = Math.ceil(d.actual / Math.max(1, (d.minAbs + d.maxAbs) / 2));
     return '<span class="insignia">' + golpes + 'HKO</span>';
   }
   function insigniaRecibe(d) {
     if (!d || d.estado) return '<span class="insignia">—</span>';
-    if (d.maxAbs >= d.actual) return '<span class="insignia peligro">' + (d.minAbs >= d.actual ? 'TE DEBILITA' : 'PELIGRO') + '</span>';
+    if (d.maxAbs >= d.actual) return '<span class="insignia peligro">' + (d.minAbs >= d.actual ? 'KO' : 'KO?') + '</span>';
     if (d.maxAbs <= 0) return '<span class="insignia aguanta">none</span>';
     var golpes = Math.ceil(d.actual / Math.max(1, (d.minAbs + d.maxAbs) / 2));
-    return '<span class="insignia' + (golpes >= 3 ? ' aguanta' : '') + '">' + (golpes >= 3 ? 'you live' : golpes + 'HKO') + '</span>';
+    return '<span class="insignia' + (golpes >= 3 ? ' aguanta' : '') + '">' + golpes + 'HKO</span>';
   }
 
   function efectoEstado(mov) {
@@ -778,8 +825,9 @@
 
     var h = '';
     var vr = velocidadRival(gen, c, rival, aj), mvel = miVelocidad(c, mio);
-    h += '<div class="seccion">' + esc(rival.especie.toUpperCase()) + ' ' + chipsTipos(rival.tera ? [rival.tera] : rival.tipos) +
-      ' <b>· ' + esc(textoVel(vr)) + (mvel ? ' (you ' + mvel + ')' : '') + ' · tap to adjust</b></div>';
+    h += '<div class="cc-cab">' + dibujo(rival.especie, colorTipo((rival.tipos || [])[0])) +
+      '<b class="cc-nom">' + esc(rival.especie.toUpperCase()) + '</b>' + chipsTipos(rival.tera ? [rival.tera] : rival.tipos) +
+      '<span class="cc-vel">Spe <b>' + esc(textoVel(vr).replace(/^Spe /, '')) + '</b>' + (mvel ? ' (you ' + mvel + ')' : '') + '</span></div>';
     if (rivalesVivos.length > 1) {
       h += '<div class="contra"><span>' + esc(mio.especie) + ' vs:</span>' + rivalesVivos.map(function (p) {
         return '<button data-rivalcalc="' + esc(p.especie) + '"' + (p === rival ? ' class="on"' : '') + '>' + esc(p.especie) + '</button>';
@@ -787,10 +835,10 @@
     }
     h += ordenVelocidad(gen, c);
     h += '<div class="rejilla">';
-    h += celda('set', 'Set', aj.set || 'Standard', aj.roles.length ? (a.set ? 'tu' : 'prob') : 'prob', aj.roles);
-    h += celda('objeto', 'Item', aj.objeto || 'None', aj.origen.objeto, aj.listaObjetos);
-    h += celda('habilidad', 'Ability', aj.habilidad || '?', aj.origen.habilidad, aj.listaHabilidades);
-    h += celda('tera', 'Tera', aj.tera ? nombreTipo(aj.tera) : 'Not used', aj.origen.tera, [''].concat(aj.listaTeras.length ? aj.listaTeras : Object.keys(TIPOS)));
+    h += celda('set', 'Set', aj.set || 'Standard', a.set ? 'tu' : 'prob');
+    h += celda('objeto', 'Item', aj.objeto || 'None', aj.origen.objeto);
+    h += celda('habilidad', 'Ability', aj.habilidad || '?', aj.origen.habilidad);
+    h += celda('tera', 'Tera', aj.tera ? nombreTipo(aj.tera) : 'Not used', aj.origen.tera);
     h += '</div><div class="pasos">';
     h += paso('mi', miStat, 'Your ' + STAT[miStat], misB[miStat] || 0, a.misBoosts && a.misBoosts[miStat] !== undefined);
     h += paso('su', suStat, 'Their ' + STAT[suStat], susB[suStat] || 0, a.susBoosts && a.susBoosts[suStat] !== undefined);
@@ -799,50 +847,52 @@
     h += '<div class="paso' + (a.clima !== undefined ? ' tu' : '') + '"><button data-clima="-1">−</button><div><small>Weather</small><b>' + esc(nombreClima) + '</b></div><button data-clima="1">+</button></div>';
     h += '</div>';
 
-    h += '<div class="seccion">Your moves → <b>damage dealt</b></div>';
-    filas.forEach(function (f) {
-      var d = f.d;
-      var tipo = d && d.mov ? d.mov.type : '';
-      // (v3: ya no se ilumina el ataque marcado y los ataques no llevan letra del mando)
-      h += '<div class="fila" style="--tipo:' + colorTipo(tipo) + '">' +
-        '<span class="letra punto" style="--tipo:' + colorTipo(tipo) + '"></span>' +
-        '<span class="nom">' + esc(f.nombre) + '</span>' +
-        '<span class="x">' + (d && !d.estado ? textoMult(d.mult) : '—') + '</span>' +
-        '<span class="pct">' + (d ? (d.estado ? esc(f.efecto || efectoEstado(d.mov)) : pct(d.min) + ' – ' + pct(d.max) + ' %') : '?') + '</span>' +
-        insigniaAtaque(d) + '</div>';
-    });
+    h += '<div class="cc-sec">YOUR MOVES <span>— damage dealt</span></div>';
+    filas.forEach(function (f) { h += filaAtaque(f.d, f.nombre, f.efecto, false); });
 
-    // lo que te puede quitar el rival: lo visto + lo probable
-    var vistos = (rival.movs || []).map(function (m) { return { nombre: m, visto: true }; });
-    aj.movsProbables.forEach(function (m) {
-      if (!vistos.some(function (v) { return toId(v.nombre) === toId(m); })) vistos.push({ nombre: m, visto: false });
-    });
-    var suyos = vistos.map(function (m) { m.d = dano(gen, suP, yoP, nombreDato(gen, 'moves', m.nombre), campo); return m; })
+    // lo que te puede quitar el rival: lo visto + lo que pongas tú + lo probable (menos lo que quites)
+    var quita = a.movQuita || {}, pon = a.movPon || [];
+    var lista = [];
+    function mete(nombre, como) { if (!lista.some(function (v) { return toId(v.nombre) === toId(nombre); })) lista.push({ nombre: nombre, como: como }); }
+    (rival.movs || []).forEach(function (m) { mete(m, 'visto'); });
+    pon.forEach(function (m) { mete(m, 'tu'); });
+    aj.movsProbables.forEach(function (m) { if (!quita[toId(m)]) mete(m, 'prob'); });
+    var suyos = lista.map(function (m) { m.d = dano(gen, suP, yoP, nombreDato(gen, 'moves', m.nombre), campo); return m; })
       .filter(function (m) { return m.d; })
-      .sort(function (x, y) { return (y.d.estado ? -1 : y.d.max) - (x.d.estado ? -1 : x.d.max); }).slice(0, 6);
-    h += '<div class="seccion">' + esc(rival.especie.toUpperCase()) + ' → <b>can deal to you</b></div>';
-    if (!suyos.length) h += '<div class="vacio" style="padding:10px">No moves seen yet.</div>';
-    suyos.forEach(function (m) {
-      var d = m.d, tipo = d.mov ? d.mov.type : '';
-      h += '<div class="fila' + (m.visto ? '' : ' probable') + '" style="--tipo:' + colorTipo(tipo) + '">' +
-        '<span class="nom">' + esc(d.mov ? d.mov.name : m.nombre) + (m.visto ? '' : ' <small>likely</small>') + '</span>' +
-        '<span class="x">' + (!d.estado ? textoMult(d.mult) : '—') + '</span>' +
-        '<span class="pct">' + (d.estado ? esc(efectoEstado(d.mov)) : pct(d.min) + ' – ' + pct(d.max) + ' %') + '</span>' +
-        insigniaRecibe(d) + '</div>';
-    });
+      .sort(function (x, y) { return (y.d.estado ? -1 : y.d.max) - (x.d.estado ? -1 : x.d.max); });
+    h += '<div class="cc-sec rival">' + esc(rival.especie.toUpperCase()) + ' <span>— can deal to you</span></div>';
+    if (!suyos.length) h += '<div class="vacio" style="padding:10px">No moves yet. Add one with «+ Add move».</div>';
+    suyos.forEach(function (m) { h += filaAtaque(m.d, m.d.mov ? m.d.mov.name : m.nombre, '', true, m.como); });
+    h += '<button class="cc-mas" data-picker="mov">+ Add move</button>';
     return h;
   }
 
-  function celda(campo, titulo, valor, origen, opciones) {
-    var marca = origen === 'tu' ? '<span class="marca tu">you</span>' : origen === 'visto' ? '<span class="marca visto">seen</span>' : '<span class="marca prob">likely</span>';
-    var sel = '';
-    if (origen !== 'visto' && opciones && opciones.length) {
-      sel = '<select data-campo="' + campo + '"><option value="" disabled selected>' + esc(titulo) + '</option>' +
-        opciones.map(function (o) { return '<option value="' + esc(o) + '">' + esc(campo === 'tera' ? (o ? nombreTipo(o) : 'Not used') : o) + '</option>'; }).join('') +
-        '</select>';
-    }
-    return '<div class="celda' + (origen === 'tu' ? ' tu' : '') + '"><label>' + esc(titulo) + '</label><span class="val">' + esc(valor) + '</span>' + marca + sel + '</div>';
+  /** Una fila de ataque: icono del tipo, nombre, eficacia, %, barrita de daño e insignia (KO, 2HKO…). */
+  function filaAtaque(d, nombre, efecto, recibe, como) {
+    var tipo = d && d.mov ? d.mov.type : '';
+    var col = colorTipo(tipo);
+    var dmg = d && !d.estado;
+    var x = dmg ? textoMult(d.mult) : '—';
+    var claseX = dmg ? (d.mult > 1 ? ' bien' : d.mult < 1 ? ' mal' : '') : '';
+    if (recibe && dmg) claseX = d.mult > 1 ? ' mal' : d.mult < 1 ? ' bien' : '';
+    var ancho = dmg ? Math.max(0, Math.min(100, d.max)) : 0;
+    var quitar = recibe && como !== 'visto' ? '<button class="cc-x" data-quitar-mov="' + esc(nombre) + '" aria-label="Remove">✕</button>' : '';
+    return '<div class="cc-mov' + (como === 'prob' ? ' prob' : '') + (recibe ? ' recibe' : '') + '" style="--tipo:' + col + '">' +
+      '<span class="cc-ico" style="background:' + col + '"></span>' +
+      '<span class="cc-n">' + esc(nombre) + (como === 'prob' ? ' <small>likely</small>' : como === 'tu' ? ' <small class="tu">you</small>' : '') + '</span>' +
+      '<span class="cc-xv' + claseX + '">' + x + '</span>' +
+      '<span class="cc-p">' + (d ? (d.estado ? esc(efecto || efectoEstado(d.mov)) : pct(d.min) + '–' + pct(d.max) + '%') : '?') +
+      (dmg ? '<i class="cc-barra"><i style="width:' + ancho + '%"></i></i>' : '') + '</span>' +
+      (recibe ? insigniaRecibe(d) : insigniaAtaque(d)) + quitar + '</div>';
   }
+
+  var ICONO_CELDA = { set: '📋', objeto: '🎒', habilidad: '✨', tera: '💎' };
+  function celda(campo, titulo, valor, origen) {
+    var marca = origen === 'tu' ? '<span class="marca tu">you</span>' : origen === 'visto' ? '<span class="marca visto">seen</span>' : '<span class="marca prob">likely</span>';
+    return '<button class="celda c-' + campo + (origen === 'tu' ? ' tu' : '') + '" data-picker="' + campo + '">' +
+      '<label>' + ICONO_CELDA[campo] + ' ' + esc(titulo) + '</label><span class="val">' + esc(valor) + '</span>' + marca + '</button>';
+  }
+
   function paso(lado, stat, titulo, valor, tocado) {
     return '<div class="paso' + (tocado ? ' tu' : '') + '"><button data-paso="' + lado + '|' + stat + '|-1">−</button>' +
       '<div><small>' + esc(titulo) + '</small><b>' + (valor > 0 ? '+' : '') + valor + '</b></div>' +
@@ -1277,6 +1327,32 @@
       return;
     }
     if (t.id === 'notaGuardar') { guardarNota(); return; }
+    if (t.getAttribute('data-picker')) { abrirPicker(t.getAttribute('data-picker')); return; }
+    if (t.getAttribute('data-pk-cerrar')) { cerrarPicker(); return; }
+    if (t.getAttribute('data-elige') || t.getAttribute('data-quitar-mov')) {
+      var rv = rivalActivo();
+      if (!rv) { cerrarPicker(); return; }
+      var aa = ajustes[rv.especie] || (ajustes[rv.especie] = {});
+      if (t.getAttribute('data-quitar-mov')) {
+        var mq = t.getAttribute('data-quitar-mov');
+        aa.movQuita = aa.movQuita || {}; aa.movQuita[toId(mq)] = true;
+        aa.movPon = (aa.movPon || []).filter(function (x) { return toId(x) !== toId(mq); });
+      } else {
+        var par = t.getAttribute('data-elige').split('|'), campoE = par[0], valor = par.slice(1).join('|');
+        if (campoE === 'mov') {
+          aa.movPon = aa.movPon || [];
+          if (aa.movPon.indexOf(valor) < 0) aa.movPon.push(valor);
+          if (aa.movQuita) delete aa.movQuita[toId(valor)];
+        } else if (valor === '__auto') delete aa[campoE];
+        else {
+          aa[campoE] = valor;
+          if (campoE === 'set') { delete aa.objeto; delete aa.habilidad; }
+        }
+        cerrarPicker();
+      }
+      ultimaVista = ''; pintar();
+      return;
+    }
     if (t.getAttribute('data-restablecer')) { ajustes = {}; ultimaVista = ''; enviarArriba({ restablecer: true }); pintar(); return; }
     var rival = rivalActivo();
     if (!rival) return;
@@ -1317,8 +1393,50 @@
   });
   function rivalActivo() {
     var c = foto && foto.combate;
-    return c && (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; })[0];
+    var vivos = c ? (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; }) : [];
+    return vivos.filter(function (p) { return p.especie === rivalCalc; })[0] || vivos[0];
   }
+
+  /* ------------------------------------------------------------------ *
+   *  LISTA PROPIA (Set, Item, Ability, Tera, + Add move): un cuadro con
+   *  botones grandes encima de todo; no se cierra al repintar.
+   * ------------------------------------------------------------------ */
+  var OBJETOS_COMUNES = ['Leftovers', 'Life Orb', 'Choice Band', 'Choice Specs', 'Choice Scarf', 'Focus Sash', 'Assault Vest',
+    'Heavy-Duty Boots', 'Sitrus Berry', 'Booster Energy', 'Rocky Helmet', 'Eviolite', 'Expert Belt', 'Light Clay', 'Lum Berry', 'Black Sludge'];
+  function opcionesPicker(campo, rival) {
+    var c = foto.combate, gen = generacion(c), aj = ajustesRival(c, rival);
+    var unir = function (a, b) { var r = []; (a || []).concat(b || []).forEach(function (x) { if (x && r.indexOf(x) < 0) r.push(x); }); return r; };
+    if (campo === 'set') return aj.roles.map(function (r) { return [r, r]; });
+    if (campo === 'objeto') return unir(aj.listaObjetos, OBJETOS_COMUNES).map(function (o) { return [o, o]; }).concat([['', 'None']]);
+    if (campo === 'habilidad') {
+      var todas = [];
+      try { var sp = gen.species.get(toId(rival.especie)); for (var k in sp.abilities) todas.push(sp.abilities[k]); } catch (e) { /* nada */ }
+      return unir(aj.listaHabilidades, todas).map(function (o) { return [o, o]; });
+    }
+    if (campo === 'tera') return [['', 'Not used']].concat(Object.keys(TIPOS).map(function (t) { return [t, nombreTipo(t)]; }));
+    if (campo === 'mov') {
+      var aa = ajustes[rival.especie] || {}, qq = aa.movQuita || {};
+      var ya = (rival.movs || []).concat(aa.movPon || []).concat(aj.movsProbables.filter(function (m) { return !qq[toId(m)]; })).map(toId);
+      return unir(aj.movsPosibles, []).filter(function (m) { return ya.indexOf(toId(m)) < 0; }).map(function (m) { return [m, m]; });
+    }
+    return [];
+  }
+  var TITULO_PICKER = { set: 'Set', objeto: 'Item', habilidad: 'Ability', tera: 'Tera', mov: 'Add a move' };
+  function abrirPicker(campo) {
+    var rival = rivalActivo();
+    if (!rival) return;
+    var ops = opcionesPicker(campo, rival);
+    var h = '<div class="pk-caja"><div class="pk-tit">' + esc(TITULO_PICKER[campo]) + ' · ' + esc(rival.especie) + '</div><div class="pk-ops">' +
+      (ops.length ? ops.map(function (o) { return '<button data-elige="' + campo + '|' + esc(o[0]) + '">' + esc(o[1]) + '</button>'; }).join('') : '<div class="vacio">' + (campo === 'mov' ? 'All its possible moves are already listed.' : 'Nothing to choose.') + '</div>') +
+      '</div><div class="pk-pie">' + (campo !== 'mov' ? '<button data-elige="' + campo + '|__auto">Auto (likely / seen)</button>' : '') +
+      '<button data-pk-cerrar="1">Cancel</button></div></div>';
+    var pk = $('picker');
+    if (!pk) { pk = document.createElement('div'); pk.id = 'picker'; document.body.appendChild(pk); }
+    pk.innerHTML = h;
+    pk.hidden = false;
+    pk.onclick = function (e) { if (e.target === pk) cerrarPicker(); };   // tocar fuera = cerrar
+  }
+  function cerrarPicker() { var pk = $('picker'); if (pk) pk.hidden = true; }
 
   function guardarNota() {
     var nt = $('notaTexto');
