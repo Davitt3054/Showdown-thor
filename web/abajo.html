@@ -150,8 +150,10 @@
   .pk-pie button { flex: 1; text-align: center; }
   /* CALCULADORA a pantalla justa (sin bajar con el dedo): cabecera / medio / lista que usa el resto */
   #vista.fija { overflow: hidden; padding: 6px 8px 6px; }
-  .calc-fija { height: 100%; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 5px; }
-  .calc-fija .resumen-turno { margin: 0; padding: 4px 8px 5px 10px; font-size: 12.5px; line-height: 1.3; max-height: 28dvh; overflow: hidden; }
+  .calc-fija, .tab-fija { height: 100%; display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+  .calc-fija > *, .tab-fija > * { flex: none; }
+  .calc-fija > .cc-lista { flex: 1 1 auto; }
+  .tab-fija .resumen-turno, .calc-fija .resumen-turno { margin: 0; padding: 4px 8px 5px 10px; font-size: 12.5px; line-height: 1.3; max-height: 28dvh; overflow: hidden; }
   .calc-fija .cc-cab { margin: 0; }
   .cc-medio { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
   .cc-medio .rejilla { margin: 0; gap: 5px; }
@@ -181,6 +183,190 @@
   .cc-lista .cc-n { font-size: 14px; }
   .cc-lista .cc-p, .cc-lista .cc-xv { font-size: 15px; }
   .cc-mov.peligro { background: linear-gradient(90deg, rgba(224, 87, 78, .22), rgba(224, 87, 78, .06)); border-color: #8a2f29; }
+  /* píldoras de ataque y de datos */
+  .pmov { display: inline-flex; align-items: center; justify-content: center; min-width: 0; padding: 2px 8px; border-radius: 7px; border: 1.5px solid var(--c); color: var(--c);
+    background: rgba(255,255,255,.03); font: 700 12.5px/1.2 var(--letra); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmov.prob { border-style: dashed; opacity: .9; }
+  .pdat { display: inline-block; padding: 1px 7px; border-radius: 7px; border: 1.5px solid #4b5160; font-size: 11.5px; color: var(--suave); white-space: nowrap; }
+  .pdat.prob { border-style: dashed; }
+  .pdat b { color: var(--texto); }
+  .vacio2 { opacity: .55; }
+  .pokeball { flex: none; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#3a3f4a 46%, #111 46% 54%, #2a2e37 54%); border: 2px solid #111; box-shadow: inset 0 0 0 7px transparent; position: relative; }
+  .pokeball::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #2a2e37; border: 2px solid #111; }
+  /* RIVAL */
+  .rv-arriba { display: flex; align-items: center; gap: 8px; }
+  .rv-arriba .leyenda { margin: 0; font-size: 11px; white-space: nowrap; }
+  .rv-vel { flex: 1; min-width: 0; text-align: right; font-size: 11.5px; color: var(--suave); }
+  .rv-vel.rapido span { color: #ffb15c; } .rv-vel.lento span { color: #7fd99a; }
+  .rv-pista { position: relative; height: 6px; margin: 2px 0 3px; border-radius: 3px; background: #2a2e37; }
+  .rv-pista i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #4f8fe0, #e9b44c); }
+  .rv-pista b { position: absolute; top: -4px; width: 3px; height: 14px; margin-left: -1px; border-radius: 2px; background: #fff; }
+  .tab-fija > .orden { margin: 0; font-size: 12px; white-space: nowrap; overflow-x: auto; }
+  .rv-ficha { display: flex; gap: 8px; padding: 7px 8px; border-radius: 12px; background: var(--fila); border: 1.5px solid #3d6fa8; box-shadow: 0 0 12px rgba(79, 143, 224, .18); }
+  .rv-ficha.ko { opacity: .6; }
+  .rv-izq { display: flex; gap: 7px; min-width: 0; flex: 0 0 44%; }
+  .rv-izq .circulo { width: 44px; height: 44px; }
+  .rv-izq small { display: block; color: var(--suave); font-size: 11.5px; }
+  .rv-nom { display: block; font: italic 700 19px/1.05 var(--titulo); }
+  .rv-izq .tiposFila { margin: 3px 0; }
+  .rv-der { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .rv-datos { display: flex; flex-wrap: wrap; gap: 4px; }
+  .rv-movs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .rv-tit { font: 700 12px/1 var(--letra); letter-spacing: .8px; color: var(--chip1); }
+  .rv-tit span { font-weight: 400; color: var(--suave); letter-spacing: 0; }
+  .rv-roster { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(46px, 64px)); gap: 5px; }
+  .rv-hueco { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 46px; height: 100%; padding: 4px 6px; border-radius: 10px; background: var(--fila); border: 1.5px solid var(--borde); color: var(--suave); font-size: 12px; text-align: left; cursor: pointer; }
+  .rv-hueco .circulo { width: 32px; height: 32px; }
+  .rv-hueco span b { display: block; color: var(--texto); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-hueco span { min-width: 0; }
+  .rv-hueco small { font-size: 10.5px; }
+  .rv-hueco.sel { border-color: #4f8fe0; box-shadow: 0 0 8px rgba(79, 143, 224, .35); }
+  .rv-hueco.ko { opacity: .45; }
+  /* TEAM: 6 a la vez en 2×3 */
+  .tm-grid { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .tm-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 5px 7px; border-radius: 11px; background: var(--fila); border: 1.5px solid var(--borde); }
+  .tm-card.activo { border-color: #4f8fe0; box-shadow: 0 0 10px rgba(79, 143, 224, .25); }
+  .tm-card.ko { opacity: .45; }
+  .tm-card.vacio2 { flex-direction: row; align-items: center; gap: 8px; color: var(--suave); }
+  .tm-cab { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .tm-cab .circulo { width: 32px; height: 32px; }
+  .tm-t { flex: 1; min-width: 0; }
+  .tm-t b { display: block; font: italic 700 16px/1.05 var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-t small { display: block; font-size: 10.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-d { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+  .tm-d small { font: 700 11px/1 var(--titulo); color: #7fd99a; }
+  .tm-d small.amarilla { color: #e9c34c; } .tm-d small.roja { color: #f08a80; }
+  .tm-d .tipo { font-size: 9.5px; padding: 0 5px; }
+  .tm-act { padding: 1px 6px; border-radius: 5px; background: #2b4a75; color: #a9cdfa; font: 700 10px/1.3 var(--letra); letter-spacing: .5px; }
+  .tm-card .barra { margin: 0; height: 4px; }
+  .tm-datos { font-size: 10.5px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tm-movs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+  .tm-movs .pmov { font-size: 10.5px; padding: 1px 4px; border-radius: 6px; }
+  /* GUÍA HUD Monotype Volador (diseño de David) */
+.gv{
+    color-scheme: dark;
+    --bg: #090b10;
+    --surface: #131722;
+    --surface-2: #1b2130;
+    --border: #262f45;
+    --text: #eef2f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.15);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.16);
+  }
+.gv button:focus-visible, .gv .type-chip:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+.gv .nav{
+    position: sticky; top: 0; z-index: 50;
+    display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 6px;
+    background: rgba(9, 11, 16, 0.96); backdrop-filter: blur(6px);
+    padding: 8px; border-bottom: 1px solid var(--border);
+  }
+.gv .nav-btn{
+    background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 6px; font-size: 13px; font-weight: 700;
+    text-align: center; cursor: pointer; transition: all 0.12s ease; min-height: 40px;
+  }
+.gv .nav-btn.active{ background: var(--accent); color: #05101a; border-color: var(--accent); }
+.gv .container{ padding: 8px; max-width: 760px; margin: 0 auto; }
+.gv .section{ display: none; }
+.gv .section.active{ display: block; }
+.gv .rating-bar{
+    display: grid; grid-template-columns: auto 1fr 1fr; gap: 5px; align-items: center;
+    margin-bottom: 8px; font-size: 12px; color: var(--muted);
+  }
+.gv .seg{
+    background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 7px; padding: 7px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+.gv .seg.on{ background: var(--surface-2); color: var(--accent); border-color: var(--accent); }
+.gv .type-bar-header{
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 12px; color: var(--muted);
+  }
+.gv .reset-btn{
+    background: var(--surface-2); color: var(--accent); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+.gv .type-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 10px; }
+.gv .type-chip{
+    background: var(--surface); color: var(--text); border: 1.5px solid var(--border);
+    border-radius: 7px; padding: 6px 4px; font-size: 12.5px; font-weight: 700;
+    text-align: center; cursor: pointer; user-select: none; line-height: 1.2;
+  }
+.gv .type-chip small{ display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+.gv .type-chip.fav{ border-left: 4px solid var(--green); }
+.gv .type-chip.mid{ border-left: 4px solid var(--amber); }
+.gv .type-chip.bad{ border-left: 4px solid var(--red); }
+.gv .type-chip.selected{ background: var(--accent); color: #05101a; border-color: var(--accent); }
+.gv .type-chip.selected small{ color: #05101a; }
+.gv .match-card{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 11px; margin-bottom: 8px;
+  }
+.gv .match-card.hidden{ display: none; }
+.gv .match-head{
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px;
+    margin-bottom: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--border);
+  }
+.gv .match-title{ font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+.gv .badges{ display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.gv .badge{ font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 5px; white-space: nowrap; }
+.gv .badge.fav{ background: var(--green-bg); color: var(--green); }
+.gv .badge.mid{ background: var(--amber-bg); color: var(--amber); }
+.gv .badge.bad{ background: var(--red-bg); color: var(--red); }
+.gv .badge.lead{ background: var(--surface-2); color: var(--accent); border: 1px solid var(--border); }
+.gv .badge.alt{ background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+.gv .row-item{ margin-bottom: 5px; font-size: 13.5px; }
+.gv .row-item:last-child{ margin-bottom: 0; }
+.gv .lbl{ font-weight: 800; color: var(--muted); font-size: 11.5px; text-transform: uppercase; margin-right: 4px; }
+.gv .warn{ color: #fca5a5; font-weight: 700; }
+.gv .good{ color: #86efac; font-weight: 700; }
+.gv .core-list{ font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.gv .foot{ font-size: 11.5px; color: var(--muted); margin-top: 10px; padding: 0 2px; }
+.gv .foot a{ color: var(--accent); }
+.gv .poke-card{
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 9px 11px; margin-bottom: 8px;
+  }
+.gv .poke-head{ display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+.gv .poke-name{ font-size: 15px; font-weight: 800; color: var(--text); }
+.gv .poke-item{ color: var(--accent); font-size: 12.5px; font-weight: 700; }
+.gv .spe-pill{
+    background: var(--surface-2); border: 1px solid var(--border); color: #fde047;
+    font-weight: 800; font-size: 12px; padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  }
+.gv .poke-role{ font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+.gv .moves{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.gv .move{ background: var(--surface-2); border-radius: 5px; padding: 4px 7px; font-size: 12.5px; font-weight: 600; }
+.gv .move span{ color: var(--muted); font-size: 11px; font-weight: 400; }
+.gv .rule-card{
+    background: var(--surface); border-left: 4px solid var(--accent);
+    border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px; margin-bottom: 7px;
+  }
+.gv .rule-card.danger{ border-left-color: var(--red); }
+.gv .rule-title{ font-weight: 800; font-size: 14px; margin-bottom: 3px; color: var(--text); }
+.gv .rule-card.danger .rule-title{ color: #fca5a5; }
+.gv .rule-desc{ font-size: 13px; color: #cbd5e1; }
+.gv .spd-table{ width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }
+.gv .spd-table td{ padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.gv .spd-table td:last-child{ text-align: right; font-weight: 800; white-space: nowrap; }
+.gv .spd-table tr.you td{ color: #fde047; }
+.gv .spd-table tr.up td:last-child{ color: #fca5a5; }
+.gv .spd-table tr.down td:last-child{ color: #86efac; }
+@media (min-width: 480px) {.gv .type-grid{ grid-template-columns: repeat(6, 1fr); }}
+@media (prefers-reduced-motion: reduce) {.gv .nav-btn{ transition: none; }}
+.gv { font-family: var(--letra); color: var(--text); }
+.gv .nav { position: static; padding: 0 0 8px; border: 0; background: none; backdrop-filter: none; }
+.gv .container { padding: 0; }
+.gv .type-chip.rival-auto { box-shadow: 0 0 0 2px var(--accent) inset; }
+.gv .auto-nota { font-size: 11.5px; color: var(--accent); margin: -4px 0 8px; }
+
   /* historial: momentos clave */
   .hist .momentos { margin: 4px 0 2px; font-size: 13px; }
   .hist .momentos summary { cursor: pointer; color: var(--mostaza); font-weight: 700; }
@@ -303,10 +489,25 @@
   .ln.burbuja.espectador { background: #2a2e37; color: var(--chip1); font-weight: 400; }
   #chatPie { flex: none; padding-top: 6px; border-top: 1px solid var(--borde); margin-top: 6px; }
   #chatPie .t { font-size: 11.5px; color: var(--chip1); margin-bottom: 4px; }
-  #rapidos { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-  #rapidos button { padding: 3px 13px; border-radius: 999px; border: 1px solid var(--borde); background: var(--marino2); font-weight: 700; cursor: pointer; }
-  #rapidos button:first-child { background: var(--mostaza); color: var(--oscuro); border-color: var(--mostaza); }
-  #chatTexto { width: 100%; padding: 8px 12px; border-radius: 9px; border: 1px solid #353a45; background: #0d0f12; outline: none; }
+  /* CHAT v2: reglas plegadas, botones rápidos grandes y separados, botón de enviar */
+  #chatFiltro { align-items: center; }
+  #chatFiltro button { padding: 5px 14px; border-radius: 999px; font-size: 13.5px; }
+  #chatFiltro button.on { background: #9cc7ff; color: #05101a; }
+  #chatLog { margin-bottom: 8px; padding: 6px 8px; border-radius: 12px; background: #0d0f14; border: 1px solid var(--borde); }
+  .reglas { flex: none; border: 1px solid var(--borde); border-radius: 9px; background: #14171d; }
+  .reglas > button { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; border: 0; background: none; color: var(--chip1); font-size: 12.5px; font-weight: 700; text-align: left; cursor: pointer; }
+  .reglas .rg-txt { padding: 0 10px 7px; font-size: 12px; color: var(--suave); line-height: 1.4; }
+  .ln.sistema { font-size: 12.5px; color: var(--suave); }
+  .ln.turno { align-self: stretch; display: flex; align-items: center; gap: 8px; background: none; padding: 0; margin: 8px 0 2px; }
+  .ln.turno::before, .ln.turno::after { content: ""; flex: 1; height: 1px; background: #3a4150; }
+  .ln.turno span { padding: 1px 12px; border-radius: 999px; border: 1px solid #4b5160; background: #1b1f27; }
+  #rapidos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-bottom: 10px; }
+  #rapidos button { height: 40px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #4b5f7a; background: #26354a; font: 700 17px/1 var(--letra); cursor: pointer; }
+  #rapidos button:active { background: var(--mostaza); color: var(--oscuro); }
+
+  .chatFila { display: flex; gap: 8px; align-items: center; }
+  #chatTexto { flex: 1; min-width: 0; padding: 9px 14px; border-radius: 999px; border: 1px solid #353a45; background: #0d0f12; outline: none; }
+  #chatEnviar { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; background: #6fa8f0; color: #05101a; font-size: 18px; cursor: pointer; }
   #chatTexto:focus { border-color: var(--mostaza); }
 
   /* ---- inicio / buscando / fin ---- */
@@ -385,143 +586,121 @@
     <div id="chatFiltro"><button data-f="todo" class="on">All</button><button data-f="jugadores">Players only</button></div>
     <div id="chatLog"></div>
     <div id="chatPie">
-      <div class="t">MENSAJES RÁPIDOS · tócalos para enviar</div>
-      <div id="rapidos"><button>gg</button><button>glhf</button><button>wp</button><button>oof</button><button>lol</button></div>
-      <input id="chatTexto" type="text" maxlength="300" placeholder="Tap here to type…" enterkeyhint="send" autocomplete="off">
+      <div id="rapidos"><button>glhf</button><button>gg</button><button>wp</button><button>oof</button><button>lol</button></div>
+      <div class="chatFila"><input id="chatTexto" type="text" maxlength="300" placeholder="Tap here to type…" enterkeyhint="send" autocomplete="off"><button id="chatEnviar" aria-label="Send">➤</button></div>
     </div>
   </section>
   <footer id="pie" class="pie oculto"></footer>
 </div>
 
-<template id="guia-volador">
-<h1>Guía de juego: Monotype Volador</h1>
-<p class="g-fecha">23 de octubre de 2026</p>
-
-<h2>El equipo y su plan</h2>
-<p>El plan es desgastar con Stealth Rock y pivotes, y rematar con tres atacantes: Landorus, Dragonite y Enamorus. Los seis son Volador, así que ninguno sufre Spikes, Toxic Spikes ni Sticky Web; solo te afecta Stealth Rock.</p>
-<table>
-<tr><th>Pokémon</th><th>Rol</th><th>Lo que tienes que recordar</th><th>Speed</th></tr>
-<tr><td>Skarmory</td><td>Pone Stealth Rock y aguanta golpes físicos</td><td>Sturdy le deja vivo con 1 PS si estaba a vida completa. Whirlwind echa a quien se potencia</td><td>176</td></tr>
-<tr><td>Corviknight</td><td>Quita hazards y pivota</td><td>Defog cuando el rival haya puesto Rocks. U-turn para traer a un atacante gratis</td><td>170</td></tr>
-<tr><td>Zapdos</td><td>Aguanta golpes especiales y paraliza</td><td>Volt Switch para pivotar. Thunder Wave a los rápidos que te ganan en velocidad</td><td>236</td></tr>
-<tr><td>Enamorus</td><td>Control de velocidad (Choice Scarf)</td><td>Por Contrary, cada Superpower le sube Ataque y Defensa. Healing Wish cura por completo a quien entre después</td><td>513</td></tr>
-<tr><td>Landorus</td><td>Rompe muros especiales</td><td>Sheer Force con Life Orb: sus cuatro ataques no le quitan vida</td><td>331</td></tr>
-<tr><td>Dragonite</td><td>Rompe muros físicos y remata</td><td>Multiscale divide a la mitad el daño a vida completa. Extreme Speed tiene prioridad +2</td><td>259</td></tr>
-</table>
-<p>Cómo se gana una partida típica:</p>
-<ol>
-<li>Pones Stealth Rock con Skarmory y mantienes tu lado limpio con Corviknight.</li>
-<li>Paralizas con Zapdos a lo que va más rápido que tus atacantes.</li>
-<li>Cuando sus Pokémon defensivos están tocados, entra Landorus o Dragonite a romper.</li>
-<li>Dragonite remata con Extreme Speed a lo que quede con poca vida.</li>
-</ol>
-<p class="g-nota">Speed = valor a nivel 100 con los EVs y naturaleza del equipo (Enamorus ya con Scarf). Es cálculo propio; compruébalo en el calculador de Showdown.</p>
-
-<h2>Quién es más rápido</h2>
-<p>Tu orden es <b>Enamorus 513 &gt; Landorus 331 &gt; Dragonite 259 &gt; Zapdos 236 &gt; Skarmory 176 &gt; Corviknight 170</b>. Busca al rival en la tabla: tu Pokémon de esa fila y los de arriba le ganan siempre; los de abajo solo si el rival invierte menos en Velocidad.</p>
-<p>Cada número es la velocidad máxima posible del rival (252 EVs y naturaleza +), así que es el peor caso. Por ejemplo, a Flutter Mane (405) solo le gana seguro Enamorus; a Volcarona (328), Enamorus y Landorus.</p>
-<table>
-<tr><th>Tu Pokémon</th><th>Rivales justo por debajo (de más a menos rápido)</th></tr>
-<tr><td>Ninguno</td><td>Regieleki 548</td></tr>
-<tr><td><b>Enamorus 513</b></td><td>Deoxys-Speed 504 &gt; Dragapult 421 &gt; Flutter Mane 405 &gt; Spectrier 394 &gt; Talonflame 386 &gt; Weavile 383 &gt; Iron Boulder 381 &gt; Meowscarada 379 &gt; Greninja 377 &gt; Tornadus-Therian 375 &gt; Sneasler 372 &gt; Cinderace = Roaring Moon 370 &gt; Iron Valiant 364 &gt; Zoroark-Hisui = Ogerpon (todas) = Latios 350 &gt; Ninetales-Alola 348 &gt; Iron Treads = Enamorus sin Scarf 342 &gt; Garchomp 333</td></tr>
-<tr><td><b>Landorus 331</b></td><td>Volcarona = Flygon = Staraptor = Slaking = Zapdos 328 &gt; Hydreigon 324 &gt; Urshifu-Rapid-Strike = Morpeko 322 &gt; Yanmega = Kyurem = Indeedee 317 &gt; Lokix 311 &gt; Landorus-Therian 309 &gt; Arcanine-Hisui = Brambleghast = Meloetta 306 &gt; Pecharunt = Excadrill 302 &gt; Great Tusk 300 &gt; Glimmora = Rotom-Wash 298 &gt; Archaludon = Ceruledge = Samurott-Hisui = Kleavor 295 &gt; Gholdengo = Skuntank 293 &gt; Gyarados 287 &gt; Hoopa-Unbound = Gallade = Mamoswine = Dragonite 284 &gt; Heatran 278 &gt; Raging Bolt = Scovillain = Klefki 273 &gt; Cetitan 269 &gt; Bisharp = Cloyster = Sinistcha = Skarmory 262</td></tr>
-<tr><td><b>Dragonite 259</b></td><td>Corviknight 256 &gt; Skeledirge 254 &gt; Scizor = Umbreon = Pelipper 251 &gt; Tyranitar 243 &gt; Weezing-Galar = Terapagos = Porygon2 = Goodra-Hisui = Swampert = Primarina = Farigiraf 240</td></tr>
-<tr><td><b>Zapdos 236</b></td><td>Blissey = Dudunsparce = Crawdaunt 229 &gt; Muk-Alola = Sableye = Iron Hands = Azumarill = Ursaluna 218 &gt; Hippowdon 212 &gt; Ting-Lu 207 &gt; Araquanid 201 &gt; Forretress 196 &gt; Arboliva 194 &gt; Toxapex = Garganacl = Spiritomb 185</td></tr>
-<tr><td><b>Skarmory 176</b></td><td>Hatterene 172</td></tr>
-<tr><td><b>Corviknight 170</b></td><td>Clodsire = Torkoal 152</td></tr>
-</table>
-<p>Lo que cambia este orden:</p>
-<ul>
-<li><b>Parálisis:</b> divide la velocidad entre 2. Dragapult baja de 421 a 210 y Volcarona de 328 a 164.</li>
-<li><b>Choice Scarf rival:</b> multiplica por 1,5. Flutter Mane llega a 607 y supera a Enamorus.</li>
-<li><b>Sin objeto:</b> tu Enamorus sin Scarf baja a 342, por ejemplo tras Knock Off, y deja de ganar a los rivales de más de 342 de su fila. Dragonite sigue en 259, porque Choice Band no cambia la velocidad.</li>
-<li><b>Subidas de Velocidad:</b> Volcarona llega a 492 con una Quiver Dance y a 656 con dos. Dragapult llega a 631 con una Dragon Dance.</li>
-<li><b>Sand Rush:</b> con arena, Excadrill llega a 604.</li>
-<li><b>Trick Room:</b> invierte el orden, y el más lento se mueve primero.</li>
-<li><b>Prioridad:</b> Extreme Speed de Dragonite va antes aunque sea más lento, salvo contra Fantasma, que es inmune.</li>
-<li><b>Espejo:</b> un rival con tu mismo set empata contigo y el orden se decide al azar.</li>
-</ul>
-<p class="g-nota">En combate, la pestaña Rival te enseña la velocidad del rival. Velocidades base de @pkmn/dex, calculadas a nivel 100 con 31 IV.</p>
-
-<h2>Lead y primeros turnos</h2>
-<p>Sal casi siempre con Skarmory y pon Stealth Rock el primer turno: Sturdy le garantiza sobrevivir a ese turno. Es criterio mío, no un dato de Smogon; cámbialo si un tipo concreto te castiga el lead.</p>
-<ul>
-<li><b>Mira el preview.</b> En Monotype ves los seis rivales. Antes del turno 1 decide qué atacante tuyo puede barrer esa partida y protégelo hasta el final.</li>
-<li><b>Si el rival se potencia</b> (Swords Dance, Dragon Dance, Quiver Dance, Belly Drum), Whirlwind de Skarmory le quita las subidas.</li>
-<li><b>Contra Eléctrico, sal con Landorus.</b> Es inmune a Eléctrico y Skarmory recibe sus ataques a x2.</li>
-<li><b>Defog con cabeza.</b> Quita los hazards de los dos lados, también tus Rocks. Úsalo cuando los suyos te cuesten más, sobre todo antes de meter a Dragonite o Enamorus, que pierden un 25% al entrar.</li>
-<li><b>Pivota.</b> U-turn de Corviknight y Volt Switch de Zapdos traen gratis al atacante correcto.</li>
-<li><b>Cuida Multiscale.</b> Mete a Dragonite tras un pivote o tras una baja, nunca a recibir un golpe directo.</li>
-<li><b>Choice.</b> Dragonite (Band) y Enamorus (Scarf) quedan bloqueados en el primer ataque que elijan hasta que cambien.</li>
-<li><b>Healing Wish.</b> Guárdalo para revivir a Dragonite o Landorus cuando el camino al barrido esté limpio.</li>
-</ul>
-
-<h2>Cruces típicos</h2>
-<p>Volador gana a 11 de los 17 tipos entre jugadores 1630+, y sus dos cruces malos de verdad, Hielo y Eléctrico, son los tipos menos jugados a ese nivel.</p>
-<p>Al empezar con rating bajo, tus rivales se parecerán más a la ladder general. Ahí Dragón pasa a ser un cruce perdedor, y Bicho, Acero y Normal pasan a ser favorables. La tabla va ordenada por lo que más te vas a encontrar en esa ladder general.</p>
-<table>
-<tr><th>Rival</th><th>Su núcleo</th><th>Cómo jugarlo</th></tr>
-<tr><td>Bicho</td><td>Volcarona, Scizor, Araquanid, Kleavor, Forretress</td><td>Sticky Web no te afecta. Para a Volcarona con Thunder Wave o Whirlwind. El peligro son los ataques Roca de Kleavor</td></tr>
-<tr><td>Agua</td><td>Swampert, Toxapex, Greninja, Ogerpon-Wellspring, Urshifu-Rapid-Strike, Pelipper</td><td>Zapdos es tu mejor pieza: Volt Switch pega a x2 a casi todos, pero Swampert es inmune. Cuidado con Ice Beam de Greninja</td></tr>
-<tr><td>Siniestro</td><td>Ting-Lu, Meowscarada, Greninja, Samurott-Hisui, Bisharp, Sableye</td><td>Ting-Lu baja el ataque especial de todos los demás: tira de Dragonite. Sus Spikes no te afectan. Moonblast y Superpower de Enamorus pegan a x2 a casi todos</td></tr>
-<tr><td>Fantasma</td><td>Flutter Mane, Dragapult, Gholdengo, Ceruledge, Spectrier</td><td>Extreme Speed no les hace nada. Enamorus con Scarf supera a Dragapult y Flutter Mane sin Scarf. Earth Power de Landorus contra Gholdengo y Ceruledge</td></tr>
-<tr><td>Dragón</td><td>Archaludon, Dragapult, Goodra-Hisui, Roaring Moon, Raging Bolt, Latios, Kyurem</td><td>Enamorus manda: Scarf y Moonblast a x2 contra casi todos (x4 a Roaring Moon). Landorus contra Archaludon y Raging Bolt. Kyurem puede barrerte con Hielo</td></tr>
-<tr><td>Veneno</td><td>Muk-Alola, Weezing-Galar, Toxapex, Sneasler, Clodsire</td><td>Landorus es tu arma: Psychic y Earth Power (Sneasler recibe Psychic a x4). Muk-Alola es inmune a Psychic y Weezing-Galar a Earth Power. Gunk Shot pega a x2 a Enamorus</td></tr>
-<tr><td>Lucha</td><td>Iron Valiant, Sneasler, Great Tusk, Iron Hands, Gallade, Urshifu-Rapid-Strike</td><td>Sus ataques Lucha apenas te dañan. Vigila Ice Spinner de Great Tusk, los puños eléctricos de Iron Hands e Ice Punch de Iron Valiant</td></tr>
-<tr><td>Fuego</td><td>Cinderace, Ogerpon-Hearthflame, Volcarona, Heatran, Ceruledge</td><td>El Fuego pega a x2 a Skarmory y Corviknight. Earth Power castiga a la mayoría y a Heatran a x4</td></tr>
-<tr><td>Acero</td><td>Heatran, Gholdengo, Iron Treads, Archaludon, Skarmory</td><td>Landorus decide con Earth Power, salvo contra Skarmory, que es inmune: a ese, Zapdos. Iron Treads quita tus Rocks con Rapid Spin</td></tr>
-<tr><td>Hada</td><td>Flutter Mane, Iron Valiant, Azumarill, Hatterene, Klefki, Primarina</td><td>Iron Head de Corviknight pega a x2 a la mayoría. Whirlwind contra Belly Drum. No pongas Stealth Rock con Hatterene en campo: Magic Bounce te la devuelve</td></tr>
-<tr><td>Tierra</td><td>Landorus, Clodsire, Hippowdon, Excadrill, Mamoswine, Garchomp</td><td>Sus Earthquake no te tocan. La arena de Hippowdon desgasta a Zapdos, Enamorus y Dragonite. El peligro es Ice Shard de Mamoswine</td></tr>
-<tr><td>Normal</td><td>Ursaluna, Zoroark-Hisui, Terapagos, Blissey, Porygon2</td><td>Zoroark-Hisui se disfraza de otro Pokémon con Illusion: desconfía del primero que veas. Superpower de Enamorus contra Ursaluna, Blissey y Porygon2</td></tr>
-<tr><td>Volador (espejo)</td><td>Corviknight, Dragonite, Enamorus, Landorus</td><td>Gana quien paraliza antes: Thunder Wave de Zapdos. Landorus-T rival lleva Intimidate y baja el ataque de Dragonite</td></tr>
-<tr><td>Roca</td><td>Glimmora, Ogerpon-Cornerstone, Tyranitar, Arcanine-Hisui, Garganacl</td><td>Sus ataques Roca pegan a x2 a casi todo tu equipo. Earth Power a x4 contra Glimmora; Body Press y Superpower a x4 contra Tyranitar</td></tr>
-<tr><td>Hielo</td><td>Ninetales-Alola, Kyurem, Mamoswine, Cetitan, Cloyster</td><td>Tu peor cruce. Skarmory y Corviknight aguantan; Iron Head, Body Press y Superpower les pegan a x2. Cloyster rompe Sturdy con Icicle Spear</td></tr>
-<tr><td>Planta</td><td>Ogerpon-Hearthflame, Meowscarada, Sinistcha, Brambleghast</td><td>Hurricane les pega a x2. El único peligro serio es Triple Axel de Meowscarada</td></tr>
-<tr><td>Eléctrico</td><td>Iron Hands, Rotom-Wash, Raging Bolt, Regieleki, Zapdos</td><td>Sal con Landorus: es inmune a sus ataques Eléctrico. Rotom-Wash, con Levitate, es inmune a Earth Power</td></tr>
-<tr><td>Psíquico</td><td>Hatterene, Hoopa-Unbound, Indeedee, Deoxys-Speed, Iron Boulder</td><td>No pongas Rocks con Hatterene en campo. Moonblast contra Hoopa-Unbound y Earth Power contra Iron Boulder, ambos a x2</td></tr>
-</table>
-<p class="g-nota">Núcleo = los Pokémon más usados de cada tipo entre jugadores 1630+ en septiembre. Los multiplicadores salen de la tabla de tipos.</p>
-
-<h2>Amenazas concretas</h2>
-<p>Lo que más castiga a este equipo son los ataques Hielo, Eléctrico y Roca, porque Dragonite y Landorus reciben Hielo a x4. Las respuestas salen de la tabla de tipos; compruébalas en el calculador de Showdown antes de fiarte.</p>
-<table>
-<tr><th>Amenaza</th><th>La verás en</th><th>Qué te hace</th><th>Cómo responder</th></tr>
-<tr><td>Kyurem</td><td>Hielo, Dragón</td><td>Ataques Hielo: borra a Dragonite y Landorus</td><td>Skarmory y Corviknight reciben Hielo neutro. Iron Head, Body Press y Superpower de Enamorus le pegan a x2</td></tr>
-<tr><td>Ninetales-Alola</td><td>Hielo</td><td>Aurora Veil y Freeze-Dry o Blizzard</td><td>Iron Head de Corviknight le pega a x4</td></tr>
-<tr><td>Mamoswine</td><td>Tierra, Hielo</td><td>Ice Shard con prioridad a Dragonite y Landorus</td><td>Que no entren con él en campo. Corviknight lo aguanta; Superpower de Enamorus le pega a x2</td></tr>
-<tr><td>Meowscarada</td><td>Siniestro, Planta</td><td>Triple Axel (Hielo)</td><td>Corviknight recibe Hielo neutro y resiste Planta y U-turn. Hurricane de Zapdos y Moonblast de Enamorus le pegan a x2</td></tr>
-<tr><td>Raging Bolt</td><td>Dragón, Eléctrico</td><td>Thunderclap: ataque Eléctrico con prioridad</td><td>Landorus es inmune y su Earth Power le pega a x2. Moonblast de Enamorus también</td></tr>
-<tr><td>Iron Hands</td><td>Lucha, Eléctrico</td><td>Puñetazos eléctricos; aguanta muchísimo</td><td>Landorus es inmune a Eléctrico y Psychic le pega a x2</td></tr>
-<tr><td>Archaludon</td><td>Dragón, Acero</td><td>Electro Shot (Eléctrico) muy fuerte</td><td>Earth Power de Landorus o Enamorus le pega a x2</td></tr>
-<tr><td>Kleavor y Glimmora</td><td>Bicho, Roca</td><td>Ataques Roca y Stealth Rock</td><td>Skarmory y Corviknight reciben Roca neutro; el resto, a x2. Earth Power le pega a Glimmora a x4</td></tr>
-<tr><td>Volcarona</td><td>Bicho, Fuego</td><td>Quiver Dance y barre; el Fuego pega x2 a tus aceros</td><td>Thunder Wave antes de que se potencie, Whirlwind si ya lo hizo. Hurricane le pega a x2</td></tr>
-<tr><td>Azumarill</td><td>Hada</td><td>Belly Drum y Aqua Jet tras las pantallas de Klefki</td><td>Whirlwind le quita el Belly Drum. Volt Switch de Zapdos le pega a x2</td></tr>
-</table>
-<p><b>Ojo con los Fantasma.</b> Extreme Speed es de tipo Normal y no les hace nada: Dragapult, Flutter Mane, Gholdengo o Ceruledge no se rematan con prioridad. Contra Dragapult y Flutter Mane sin Scarf, Enamorus con Scarf es más rápido.</p>
-
-<h2>Qué apuntar en cada combate</h2>
-<p>Con estas columnas, tras 20 o 30 partidas se ve qué tipos te ganan y por qué. Lo más valioso es el enlace al replay: al acabar, pulsa «Upload and share replay» en Showdown y pega el link.</p>
-<table>
-<tr><th>Columna</th><th>Ejemplo</th></tr>
-<tr><td>Fecha</td><td>23/10</td></tr>
-<tr><td>Tipo rival</td><td>Dragón</td></tr>
-<tr><td>Resultado</td><td>Derrota</td></tr>
-<tr><td>Rating después</td><td>1092</td></tr>
-<tr><td>Lead rival</td><td>Garchomp</td></tr>
-<tr><td>Pokémon rival que más te dañó</td><td>Kyurem</td></tr>
-<tr><td>Por qué ganaste o perdiste (una frase)</td><td>Perdí a Dragonite por Ice Beam al entrar sin pivote</td></tr>
-<tr><td>Replay</td><td>enlace de Showdown</td></tr>
-</table>
-<p>Cada 20 partidas, mira la columna de tipo rival: si un tipo se repite en derrotas, ese es el cruce que hay que preparar.</p>
-
-<h2>Fuentes</h2>
-<ul class="g-nota">
-<li>Smogon, tablas de enfrentamientos Monotype, septiembre 2026</li>
-<li>Smogon, uso de Pokémon en equipos Volador, 1630+</li>
-<li>Smogon, sets de equipos Volador, 1630+</li>
-<li>Smogon, índice de uso por tipo, septiembre 2026</li>
-</ul>
-</template>
+<template id="guia-equipo">
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Enamorus</span> <span class="poke-item">@ Choice Scarf · Naive</span></div>
+        <span class="spe-pill">SPE 513</span>
+      </div>
+      <div class="poke-role">Control de velocidad + Contrary (Superpower sube Atk y Def) · Empata con cualquier Scarf de base 106 y pierde con base ≥107</div>
+      <div class="moves">
+        <div class="move">Moonblast <span>(STAB Hada)</span></div>
+        <div class="move">Earth Power <span>(Acero/Eléct/Fuego)</span></div>
+        <div class="move">Superpower <span>(+1 Atk/Def)</span></div>
+        <div class="move">Healing Wish <span>(Revive a Dnite/Lando)</span></div>
+      </div>
+    </div>
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Landorus</span> <span class="poke-item">@ Life Orb · Timid (Sheer Force)</span></div>
+        <span class="spe-pill">SPE 331</span>
+      </div>
+      <div class="poke-role">Rompe muros especiales (cero recoil de Life Orb en sus 4 ataques)</div>
+      <div class="moves">
+        <div class="move">Earth Power <span>(STAB demoledor)</span></div>
+        <div class="move">Psychic <span>(Sneasler x4 / Lucha)</span></div>
+        <div class="move">Focus Blast <span>(Kyurem / Ttar / Normal)</span></div>
+        <div class="move">Sludge Wave <span>(Hada / Planta · Klefki inmune)</span></div>
+      </div>
+    </div>
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Dragonite</span> <span class="poke-item">@ Choice Band · Adamant</span></div>
+        <span class="spe-pill">SPE 259</span>
+      </div>
+      <div class="poke-role">Rompe muros físicos y remata (+2 prioridad) · Cuida Multiscale</div>
+      <div class="moves">
+        <div class="move">Extreme Speed <span>(+2 prio · NO Fantasma)</span></div>
+        <div class="move">Outrage <span>(Cuidado si hay Hadas)</span></div>
+        <div class="move">Earthquake <span>(Gholdengo / Acero)</span></div>
+        <div class="move">Thunder Punch <span>(Corvi / Skarm / Agua)</span></div>
+      </div>
+    </div>
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Zapdos</span> <span class="poke-item">@ Heavy-Duty Boots · Calm</span></div>
+        <span class="spe-pill">SPE 236</span>
+      </div>
+      <div class="poke-role">Muro Especial + Pivote + Static (30% parálisis al contacto) · Inmune a Rocks</div>
+      <div class="moves">
+        <div class="move">Volt Switch <span>(Pivote / Agua / Volador)</span></div>
+        <div class="move">Hurricane <span>(Planta / Bicho / Lucha)</span></div>
+        <div class="move">Thunder Wave <span>(Frena a los que pasan a Enamorus)</span></div>
+        <div class="move">Roost <span>(Recuperación)</span></div>
+      </div>
+    </div>
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Skarmory</span> <span class="poke-item">@ Rocky Helmet · Bold (Sturdy)</span></div>
+        <span class="spe-pill">SPE 176</span>
+      </div>
+      <div class="poke-role">Muro Físico puro + Pone Rocks + Castiga contacto (1/6 PS)</div>
+      <div class="moves">
+        <div class="move">Stealth Rock <span>(Garantizado con Sturdy)</span></div>
+        <div class="move">Whirlwind <span>(Corta Belly Drum / DD / QD)</span></div>
+        <div class="move">Body Press <span>(Pega con su Def física)</span></div>
+        <div class="move">Roost <span>(Recupera Sturdy a vida llena)</span></div>
+      </div>
+    </div>
+    <div class="poke-card">
+      <div class="poke-head">
+        <div><span class="poke-name">Corviknight</span> <span class="poke-item">@ Leftovers · Careful (Pressure)</span></div>
+        <span class="spe-pill">SPE 170</span>
+      </div>
+      <div class="poke-role">Muro Especial (244 EVs SpD) + Quita hazards + Pivote lento</div>
+      <div class="moves">
+        <div class="move">Defog <span>(Limpia ambos lados)</span></div>
+        <div class="move">U-turn <span>(Trae a Dnite/Lando gratis)</span></div>
+        <div class="move">Iron Head <span>(Hada / Hielo / Kyurem)</span></div>
+        <div class="move">Roost <span>(Aguanta especiales)</span></div>
+      </div>
+    </div>
+  </template>
+<template id="guia-reglas">
+    <div class="rule-card danger">
+      <div class="rule-title">⚠️ Quién le gana en velocidad a Enamorus Scarf (513)</div>
+      <div class="rule-desc">Booster Energy está <b>baneado</b>: sin objeto, ningún Paradox te pasa. El peligro real son <b>Regieleki</b> (sin objeto) y los rivales con <b>Choice Scarf de base ≥107</b>. Si sospechas Scarf, no te quedes a intercambiar: paraliza con Zapdos o cambia a Corviknight/Skarmory.
+        <table class="spd-table"><tr class="up"><td>Dragapult con Scarf</td><td>631</td></tr><tr class="up"><td>Flutter Mane con Scarf</td><td>607</td></tr><tr class="up"><td>Meowscarada con Scarf</td><td>568</td></tr><tr class="up"><td>Cinderace con Scarf</td><td>555</td></tr><tr class="up"><td>Regieleki (sin objeto)</td><td>548</td></tr><tr class="up"><td>Iron Valiant con Scarf</td><td>546</td></tr><tr class="up"><td>Latios con Scarf</td><td>525</td></tr><tr class="you"><td>Tu Enamorus Scarf</td><td>513</td></tr><tr class="down"><td>Deoxys-Speed (sin objeto)</td><td>504</td></tr><tr class="down"><td>Dragapult (sin objeto)</td><td>421</td></tr><tr class="down"><td>Flutter Mane (sin objeto)</td><td>405</td></tr><tr class="down"><td>Roaring Moon (sin objeto)</td><td>370</td></tr><tr class="down"><td>Iron Valiant (sin objeto)</td><td>364</td></tr></table>
+      </div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">1. Preview: elige tu wincon y tu Lead real</div>
+      <div class="rule-desc">Skarmory es tu lead estándar, <b>EXCEPTO</b> contra Eléctrico/Roca/Fuego (sal con <b>Landorus</b>) o Hielo/Psíquico/Hada con Hatterene (sal con <b>Corviknight</b>).</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">2. Protege Multiscale y no bloquees mal los Choice</div>
+      <div class="rule-desc">Mete a <b>Dragonite (Band)</b> tras U-turn/Volt Switch o tras baja, nunca a recibir golpe. Ojo con <b>Outrage</b> si al rival le queda un Hada vivo.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">3. Defog con cabeza</div>
+      <div class="rule-desc">Zapdos lleva Boots (no sufre Rocks), pero Dragonite y Enamorus pierden 25%. Haz <b>Defog con Corviknight</b> antes de meterlos si sus Rocks te pesan más que las tuyas.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">4. Corta setups al instante</div>
+      <div class="rule-desc">Ante Dragon Dance, Quiver Dance, Swords Dance o Belly Drum: <b>Whirlwind</b> con Skarmory o <b>Thunder Wave</b> con Zapdos.</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title">5. Healing Wish = segunda vida para barrer</div>
+      <div class="rule-desc">Cuando los counters del rival estén muertos o tocados, sacrifica a Enamorus con <b>Healing Wish</b> para curar al 100% (y restaurar Multiscale) a Dragonite o Landorus.</div>
+    </div>
+  </template>
 
 <script src="/assets/calc/datos.min.js"></script>
 <script src="/assets/calc/calc.min.js"></script>
@@ -901,6 +1080,137 @@
     return h;
   }
 
+  /* ------------------------------------------------------------------ *
+   *  GUÍA: HUD Monotype Volador (Cruces · Mi Equipo · Reglas)
+   * ------------------------------------------------------------------ */
+  var GUIA_CRUCES = [
+  { type: "Acero", hi: 46, all: 55, lead: "Landorus / Skarmory",
+    core: "Archaludon · Gholdengo · Heatran · Iron Treads · Skarmory",
+    danger: "Iron Treads (Rapid Spin quita tus Rocks + Ice Spinner) · Gholdengo con Air Balloon · Archaludon Electro Shot",
+    plan: "Landorus (Earth Power x4 Heatran, x2 Gholdengo/Archaludon/Iron Treads + Focus Blast) y Enamorus (Earth Power) destrozan el núcleo. Contra Skarmory rival (inmune a Tierra): Zapdos Volt Switch o Dragonite Thunder Punch." },
+  { type: "Agua", hi: 46, all: 52, lead: "Zapdos / Skarmory",
+    core: "Greninja · Ogerpon-Wellspring · Pelipper · Swampert · Toxapex · Urshifu-R",
+    danger: "Greninja (Ice Beam) · Ogerpon-Wellspring (neutro a Eléctrico, Ivy Cudgel) · Swampert (inmune a Eléctrico)",
+    plan: "Zapdos manda (Volt Switch x2 a casi todos; x4 a Pelipper; Static frena a Urshifu/Ogerpon). Landorus pega x2 a Ogerpon-W (Sludge Wave) y Toxapex (Earth Power o Psychic). Dragonite Thunder Punch remata." },
+  { type: "Bicho", hi: 46, all: 57, lead: "Skarmory / Zapdos",
+    core: "Araquanid · Forretress · Kleavor · Scizor · Volcarona",
+    danger: "Kleavor Stone Axe (daña Y pone Rocks a la vez) · Volcarona tras Quiver Dance (Fuego x2 a tus Aceros)",
+    plan: "Sticky Web no te afecta. Skarmory (Rocky Helmet) frena a Scizor/Kleavor y echa a Volcarona con Whirlwind. Zapdos: Hurricane x2 a Volcarona/Araquanid, Volt Switch x2 a Araquanid. Corviknight Iron Head x2 a Kleavor. Scizor y Forretress no tienen debilidad que explotes: desgástalos." },
+  { type: "Dragón", hi: 51, all: 45, lead: "Skarmory / Corviknight",
+    core: "Archaludon · Dragapult · Goodra-Hisui · Kyurem · Latios · Raging Bolt · Roaring Moon",
+    danger: "Kyurem (Hielo x4 a Dnite/Lando) · Dragapult (421) o Latios (350) con Scarf: 631 / 525, te pasan",
+    plan: "Enamorus Scarf (Moonblast x2, x4 Roaring Moon; Earth Power x2 Archaludon/Raging Bolt). Sin Scarf, Dragapult (421) y Roaring Moon (370) van por detrás. Corviknight SpDef aguanta a Kyurem/Latios. Focus Blast de Lando rompe Kyurem/Archaludon." },
+  { type: "Eléctrico", hi: 37, all: 48, lead: "Landorus (obligado)",
+    core: "Iron Hands · Raging Bolt · Regieleki · Rotom-Wash · Zapdos",
+    danger: "Todo pega x2 a Skarmory/Corviknight · Regieleki (548) es más rápido que Enamorus Scarf · Rotom-Wash (Levitate) inmune a Earth Power",
+    plan: "Sal con Landorus: inmune a Eléctrico y Earth Power x2 a Regieleki/Raging Bolt/Iron Hands. A Rotom-W y Zapdos solo les pegas neutro (Sludge Wave / Focus Blast). Apóyate en Corviknight SpDef y Dragonite Earthquake." },
+  { type: "Fantasma", hi: 64, all: 58, lead: "Skarmory / Corviknight",
+    core: "Ceruledge · Dragapult · Flutter Mane · Gholdengo · Sinistcha · Spectrier",
+    danger: "Extreme Speed es INÚTIL (inmunes) · Flutter Mane (607) y Dragapult (631) con Choice Scarf te superan",
+    plan: "Sin Scarf, Enamorus (513) supera a Dragapult (421) y Flutter Mane (405); Moonblast x2 a Dragapult. Landorus Earth Power borra a Gholdengo y Ceruledge. Corviknight SpDef aguanta golpes especiales." },
+  { type: "Fuego", hi: 56, all: 60, lead: "Landorus",
+    core: "Ceruledge · Cinderace · Heatran · Ogerpon-Hearthflame · Volcarona",
+    danger: "Fuego pega x2 a Skarmory y Corviknight · Volcarona Quiver Dance · Cinderace con Scarf (555) te pasa",
+    plan: "Sal con Landorus: Earth Power (x4 Heatran, x2 Ceruledge/Cinderace) + Sludge Wave (x2 Ogerpon-H). Volcarona: Earth Power neutro, mejor Hurricane/Volt Switch de Zapdos. Enamorus Earth Power y Dragonite Earthquake rematan." },
+  { type: "Hada", hi: 62, all: 52, lead: "Corviknight / Landorus",
+    core: "Azumarill · Flutter Mane · Hatterene · Iron Valiant · Klefki · Primarina",
+    danger: "Flutter Mane (607) o Iron Valiant (546) con Scarf te pasan · Hatterene devuelve Rocks (Magic Bounce)",
+    plan: "NO tires Rocks con Hatterene viva. Landorus Sludge Wave x2 a Azumarill, Primarina, Hatterene e Iron Valiant (Klefki inmune, Flutter Mane neutro). Corviknight Iron Head x2 a casi todos. Skarmory Whirlwind corta el Belly Drum de Azumarill." },
+  { type: "Hielo", hi: 23, all: 29, lead: "Corviknight",
+    core: "Cetitan · Cloyster · Kyurem · Mamoswine · Ninetales-Alola",
+    danger: "Hielo x4 a Dnite/Lando · Mamoswine Ice Shard (prioridad) · Cloyster Icicle Spear rompe Sturdy",
+    plan: "Sal con Corviknight SpDef (aguanta Freeze-Dry/Blizzard y pega Iron Head x4 a Ninetales-A). Skarmory Body Press y Enamorus Superpower pegan x2 a todos menos a Ninetales-A (neutro)." },
+  { type: "Lucha", hi: 75, all: 69, lead: "Skarmory",
+    core: "Gallade · Great Tusk · Iron Hands · Iron Valiant · Sneasler · Urshifu-Rapid-Strike",
+    danger: "Great Tusk (Ice Spinner) · Iron Hands (Thunder Punch) · Iron Valiant (Ice Punch; con Scarf 546)",
+    plan: "Tu mejor cruce. Landorus Psychic (x4 Sneasler, x2 Iron Hands/Tusk/Urshifu) y Sludge Wave (x2 Valiant). Skarmory Rocky Helmet desgasta a Urshifu y Great Tusk." },
+  { type: "Normal", hi: 45, all: 54, lead: "Skarmory",
+    core: "Blissey · Porygon2 · Terapagos · Ursaluna · Zoroark-Hisui",
+    danger: "Zoroark-Hisui (Illusion: desconfía del primer Pokémon que veas) · Ursaluna Facade",
+    plan: "Enamorus Superpower (se sube Atk/Def con Contrary) y Landorus Focus Blast pegan x2 a Ursaluna, Blissey, Porygon2 y Terapagos. Zoroark-H es Normal/Fantasma: inmune a ambos, usa Moonblast." },
+  { type: "Planta", hi: 66, all: 69, lead: "Skarmory / Corviknight",
+    core: "Brambleghast · Meowscarada · Ogerpon-Hearthflame · Sinistcha · Whimsicott",
+    danger: "Meowscarada Triple Axel (Hielo a Dnite/Lando) · con Scarf llega a 568",
+    plan: "Zapdos Hurricane (x2 a todos) + Static (paraliza si Meowscarada toca). Landorus Sludge Wave (x4 Whimsicott, x2 Meowscarada/Ogerpon-H). Ojo: Earth Power a Ogerpon-H es solo neutro. Corviknight lo aguanta todo." },
+  { type: "Psíquico", hi: 61, all: 58, lead: "Corviknight",
+    core: "Deoxys-Speed · Hatterene · Hoopa-Unbound · Indeedee · Iron Boulder",
+    danger: "Hatterene (Magic Bounce devuelve Rocks) · Iron Boulder (Mighty Cleave Roca) · Deoxys-S (504) va justo por detrás de Enamorus",
+    plan: "No pongas Rocks si queda Hatterene. Corviknight SpDef frena Expanding Force. Enamorus Moonblast (x2 Hoopa-U) y Landorus Earth Power (x2 Iron Boulder) + Sludge Wave (x2 Hatterene)." },
+  { type: "Roca", hi: 62, all: 55, lead: "Landorus",
+    core: "Arcanine-Hisui · Garganacl · Glimmora · Ogerpon-Cornerstone · Tyranitar",
+    danger: "Roca pega x2 a 4 de tus 6 · Ogerpon-Cornerstone tiene Sturdy",
+    plan: "Sal con Landorus: Earth Power (x4 Glimmora y Arcanine-H, x2 Garganacl/Ttar) y Focus Blast (x4 Tyranitar). Skarmory (Body Press x4 Tyranitar) y Enamorus (Superpower x4 Tyranitar) rematan." },
+  { type: "Siniestro", hi: 53, all: 53, lead: "Skarmory",
+    core: "Bisharp · Greninja · Meowscarada · Sableye · Samurott-Hisui · Ting-Lu",
+    danger: "Ting-Lu baja el Atk. Esp. de todos en campo · Greninja Ice Beam · Meowscarada Triple Axel",
+    plan: "Sus Spikes no te afectan. Tira de atacantes físicos por Ting-Lu: Dragonite (Outrage/EQ) y Enamorus (Superpower; Moonblast x2 a casi todos salvo Bisharp). Skarmory Helmet frena sus físicos." },
+  { type: "Tierra", hi: 66, all: 67, lead: "Skarmory / Corviknight",
+    core: "Clodsire · Excadrill · Garchomp · Hippowdon · Landorus · Mamoswine",
+    danger: "Mamoswine Ice Shard (prioridad Hielo) · Arena de Hippowdon rompe Multiscale de Dragonite",
+    plan: "Inmunes a Earthquake. Landorus Earth Power/Psychic limpia Clodsire y Excadrill. Corviknight aguanta a Mamoswine y Garchomp; Enamorus Superpower x2 a Mamoswine." },
+  { type: "Veneno", hi: 71, all: 61, lead: "Skarmory / Landorus",
+    core: "Clodsire · Muk-Alola · Sneasler · Toxapex · Weezing-Galar",
+    danger: "Muk-Alola (inmune a Psychic) · Weezing-Galar (Levitate, inmune a Earth Power) · Gunk Shot vs Enamorus",
+    plan: "Landorus es MVP: Psychic (x4 Sneasler, x2 Weezing-G/Clodsire/Toxapex) y Earth Power (x2 Muk-Alola/Clodsire/Toxapex). Corviknight y Skarmory son inmunes a Veneno." },
+  { type: "Volador", hi: null, all: null, lead: "Zapdos / Skarmory",
+    core: "Corviknight · Dragonite · Enamorus · Landorus · Skarmory · Zapdos",
+    danger: "Landorus-T rival (Intimidate baja Atk a Dragonite) · Parálisis temprana",
+    plan: "Gana quien paralice antes con Zapdos (Thunder Wave). Tu Dragonite lleva Thunder Punch para romper Corviknight/Skarmory/Zapdos rivales." }
+];
+  var GUIA_PIE = '% = partidas que gana Volador contra ese tipo, septiembre 2026, sin espejos (cálculo propio sobre las <b>tablas de Smogon</b>). Verde ≥55%, ámbar 50–54%, rojo &lt;50%. Con rating bajo usa «Toda la ladder». Multiplicadores sacados de la tabla de tipos; compruébalos en el calculador de Showdown.';
+  var TIPO_ES = { Steel: 'Acero', Water: 'Agua', Bug: 'Bicho', Dragon: 'Dragón', Electric: 'Eléctrico', Ghost: 'Fantasma', Fire: 'Fuego', Fairy: 'Hada',
+    Ice: 'Hielo', Fighting: 'Lucha', Normal: 'Normal', Grass: 'Planta', Psychic: 'Psíquico', Rock: 'Roca', Dark: 'Siniestro', Ground: 'Tierra', Poison: 'Veneno', Flying: 'Volador' };
+  var guiaTab = 'cruces', guiaTipo = null, guiaTipoAuto = null, guiaTocada = '';
+  var guiaRating = 'all';
+  try { guiaRating = localStorage.getItem('hudRating') || 'all'; } catch (e) { /* nada */ }
+  function estadoGuia(p) { return p == null ? 'mid' : p >= 55 ? 'fav' : p >= 50 ? 'mid' : 'bad'; }
+  function etiquetaGuia(p) { return p == null ? 'Espejo' : p >= 68 ? 'Muy fácil' : p >= 55 ? 'Favorable' : p >= 50 ? 'Ojo' : p >= 35 ? 'Peligro' : 'Muy difícil'; }
+  /** En un combate de Monotype: el tipo que comparten los rivales vistos. */
+  function tipoRivalMonotype() {
+    var c = foto && foto.combate;
+    if (!c || !/monotype/.test(c.formato || '')) return null;
+    var vistos = (c.rival.equipo || []).filter(function (p) { return p.tipos && p.tipos.length; });
+    if (!vistos.length) return null;
+    var comun = vistos[0].tipos.filter(function (t) { return vistos.every(function (p) { return p.tipos.indexOf(t) >= 0; }); });
+    return comun.length === 1 ? TIPO_ES[comun[0]] || null : null;
+  }
+  function vistaGuia() {
+    var auto = tipoRivalMonotype();
+    var sala = foto && foto.combate ? (foto.combate.formato || '') + (foto.combate.rival && foto.combate.rival.nombre) : '';
+    if (sala !== guiaTocada) { guiaTocada = sala; guiaTipo = null; }   // combate nuevo: vuelve a elegir solo
+    var tipo = guiaTipo === null ? auto : guiaTipo;   // null = el del rival (solo), '' = todos
+    var h = '<div class="gv"><div class="nav">' + [['cruces', '⚔️ Cruces (18)'], ['equipo', '🦅 Mi Equipo'], ['reglas', '📋 Reglas']].map(function (b) {
+      return '<button class="nav-btn' + (guiaTab === b[0] ? ' active' : '') + '" data-guiatab="' + b[0] + '">' + b[1] + '</button>';
+    }).join('') + '</div><div class="container">';
+    if (guiaTab === 'equipo') h += $('guia-equipo').innerHTML;
+    else if (guiaTab === 'reglas') h += $('guia-reglas').innerHTML;
+    else {
+      var otro = guiaRating === 'all' ? 'hi' : 'all', otroNom = otro === 'all' ? 'Ladder' : '1630+';
+      h += '<div class="rating-bar"><span>Tu rating:</span>' + [['all', 'Toda la ladder'], ['hi', '1630+']].map(function (r) {
+        return '<button class="seg' + (guiaRating === r[0] ? ' on' : '') + '" data-guiarating="' + r[0] + '">' + r[1] + '</button>';
+      }).join('') + '</div>';
+      h += '<div class="type-bar-header"><span>Toca el tipo rival en Team Preview:</span><button class="reset-btn" data-guiatipo="">Ver todos</button></div>';
+      if (auto && guiaTipo === null) h += '<div class="auto-nota">Rival Monotype ' + esc(auto) + ': elegido solo.</div>';
+      h += '<div class="type-grid">' + GUIA_CRUCES.map(function (m) {
+        var pc = m[guiaRating];
+        return '<button class="type-chip ' + estadoGuia(pc) + (tipo === m.type ? ' selected' : '') + (auto === m.type ? ' rival-auto' : '') + '" data-guiatipo="' + esc(m.type) + '">' +
+          esc(m.type) + '<small>' + (pc == null ? '—' : pc + '%') + '</small></button>';
+      }).join('') + '</div>';
+      GUIA_CRUCES.forEach(function (m) {
+        if (tipo && m.type !== tipo) return;
+        var pc = m[guiaRating], q = m[otro];
+        h += '<div class="match-card"><div class="match-head"><span class="match-title">' + esc(m.type) + '</span><div class="badges">' +
+          '<span class="badge lead">Lead: ' + esc(m.lead) + '</span><span class="badge ' + estadoGuia(pc) + '">' + etiquetaGuia(pc) + (pc == null ? '' : ' · ' + pc + '%') + '</span>' +
+          (q == null ? '' : '<span class="badge alt">' + otroNom + ' ' + q + '%</span>') + '</div></div>' +
+          '<div class="core-list">' + esc(m.core) + '</div>' +
+          '<div class="row-item"><span class="lbl">⚠️ Ojo:</span> <span class="warn">' + esc(m.danger) + '</span></div>' +
+          '<div class="row-item"><span class="lbl">🎯 Plan:</span> <span class="good">' + esc(m.plan) + '</span></div></div>';
+      });
+      h += '<p class="foot">' + GUIA_PIE + '</p>';
+    }
+    return h + '</div></div>';
+  }
+
   /** Una fila de ataque: icono del tipo, nombre, eficacia, %, barrita de daño e insignia (KO, 2HKO…). */
   function filaAtaque(d, nombre, efecto, recibe, como) {
     var tipo = d && d.mov ? d.mov.type : '';
@@ -997,49 +1307,62 @@
   /* ------------------------------------------------------------------ *
    *  RIVAL
    * ------------------------------------------------------------------ */
+  var rivalVer = '';   // el rival que se ve en grande (por defecto, el que está en el campo)
+  function tipoMov(gen, m) { try { var mv = gen && gen.moves.get(toId(m)); return mv && mv.type || ''; } catch (e) { return ''; } }
+  function pildoraMov(gen, m, seguro) {
+    var col = colorTipo(tipoMov(gen, m));
+    return '<span class="pmov' + (seguro ? '' : ' prob') + '" style="--c:' + col + '">' + esc(gen ? nombreDato(gen, 'moves', m) : m) + '</span>';
+  }
   function vistaRival() {
     var c = foto.combate;
     var lista = c.rival.equipo || [];
     if (!lista.length) return '<div class="vacio">No opposing Pokémon seen yet.</div>';
     cargarSets(c.formato);
     var gen = calc ? generacion(c) : null;
-    var mio = (c.yo.equipo || []).filter(function (p) { return p.activo; })[0];
-    var miVel = mio && mio.stats ? mio.stats.spe : 0;
-    var h = '<div class="leyenda"><span class="chip">this</span> = seen &nbsp; <span class="chip prob">this</span> = likely</div>' + (gen ? ordenVelocidad(gen, c) : '');
-    lista.slice().sort(function (x, y) { return (y.activo - x.activo) || (x.debilitado - y.debilitado); }).forEach(function (p) {
-      var aj = ajustesRival(c, p);
-      var color = colorTipo((p.tipos || [])[0]);
-      var vel = '', lineaVel = '';
-      var v = gen && !p.debilitado ? velocidadRival(gen, c, p, aj) : null;
-      if (v) {
-        var suMax = v.panueloSeguro ? Math.floor(v.max * 1.5) : v.max, suMin = v.panueloSeguro ? Math.floor(v.min * 1.5) : v.min;
-        var mios = (c.yo.equipo || []).filter(function (x) { return x.activo && !x.debilitado; });
-        var comp = mios.map(function (x) {
-          var mv = miVelocidad(c, x);
-          if (!mv) return '';
-          var q = suMin > mv ? 'faster than' : suMax < mv ? 'slower than' : 'ties or outspeeds';
-          return q + ' ' + (mios.length > 1 ? x.especie : 'you') + ' (' + mv + ')';
-        }).filter(Boolean);
-        if (comp.length) vel = '<em class="' + (/^slower/.test(comp[0]) && comp.every(function (t) { return /^slower/.test(t); }) ? 'lento' : '') + '">' + esc(comp.join(' · ')) + '</em>';
-        lineaVel = '<div class="stats"><span>' + esc(textoVel(v)) + '</span></div>';
-      }
-      h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab">' + dibujo(p.especie, color) +
-        '<strong>' + esc(p.especie) + '</strong><span>' + (p.debilitado ? 'fainted' : Math.round(p.hp) + '%' + (p.activo ? ' · active' : '')) +
-        (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' + vel + '</div>' +
-        '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : p.tipos) + (p.tera ? ' <small>(tera)</small>' : '') + '</div>' + lineaVel;
-      var chips = '';
-      (p.movs || []).forEach(function (m) { chips += '<span class="chip">' + esc(m) + '</span>'; });
-      aj.movsProbables.forEach(function (m) {
-        if (!(p.movs || []).some(function (v) { return toId(v) === toId(m); })) chips += '<span class="chip prob">' + esc(m) + '</span>';
-      });
-      chips += '<span class="chip' + (p.habilidad ? '' : ' prob') + '">Ability: ' + esc(aj.habilidad || '?') + '</span>';
-      chips += '<span class="chip' + (p.objeto ? '' : ' prob') + '">Item: ' + esc(aj.objeto || '?') + '</span>';
-      chips += '<span class="chip' + (p.tera ? '' : ' prob') + '">Tera: ' + esc(p.tera ? nombreTipo(p.tera) : 'not used') + '</span>';
-      h += '<div style="margin-top:4px">' + chips + '</div></div>';
+    var p = lista.filter(function (x) { return x.especie === rivalVer; })[0] || lista.filter(function (x) { return x.activo && !x.debilitado; })[0] || lista[0];
+    var aj = ajustesRival(c, p);
+    var color = colorTipo((p.tipos || [])[0]);
+    var h = '<div class="tab-fija">';
+    // arriba: leyenda, orden de turno y barra de velocidad
+    var v = gen && !p.debilitado ? velocidadRival(gen, c, p, aj) : null;
+    var mio = miActivo(c), mv = mio ? miVelocidad(c, mio) : 0;
+    var barra = '';
+    if (v && mv) {
+      var su = v.panueloSeguro ? Math.floor(v.max * 1.5) : v.max;
+      var q = su > mv ? 'faster than you' : su < mv ? 'slower than you' : 'speed tie with you';
+      var tope = Math.max(su, mv) * 1.15;
+      barra = '<div class="rv-vel ' + (su > mv ? 'rapido' : su < mv ? 'lento' : '') + '"><div class="rv-pista"><i style="width:' + Math.round(su / tope * 100) + '%"></i>' +
+        '<b style="left:' + Math.round(mv / tope * 100) + '%"></b></div><span>' + esc(p.especie) + ' ' + su + ' · ' + q + ' (' + mv + ')</span></div>';
+    }
+    h += '<div class="rv-arriba"><div class="leyenda"><span class="chip">this</span> = seen <span class="chip prob">this</span> = likely</div>' + barra + '</div>';
+    if (gen) h += ordenVelocidad(gen, c);
+    // su ficha
+    var vistos = (p.movs || []);
+    var movs = vistos.map(function (m) { return pildoraMov(gen, m, true); });
+    aj.movsProbables.forEach(function (m) {
+      if (movs.length < 4 && !vistos.some(function (x) { return toId(x) === toId(m); })) movs.push(pildoraMov(gen, m, false));
     });
-    var faltan = (c.rival.total || 6) - lista.length;
-    if (faltan > 0) h += '<div class="vacio" style="padding:8px">' + faltan + ' not seen yet</div>';
+    h += '<div class="rv-ficha' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
+      '<div class="rv-izq">' + dibujo(p.especie, color) +
+      '<div><b class="rv-nom">' + esc(p.especie) + '</b><small>' + (p.debilitado ? 'fainted' : Math.round(p.hp) + '%' + (p.activo ? ' · active' : '')) +
+      (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</small>' +
+      '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : p.tipos) + '</div>' +
+      (v ? '<small>' + esc(textoVel(v)) + '</small>' : '') + '</div></div>' +
+      '<div class="rv-der"><div class="rv-datos">' +
+      '<span class="pdat' + (p.habilidad ? '' : ' prob') + '">Ability: <b>' + esc(aj.habilidad || '?') + '</b></span>' +
+      '<span class="pdat' + (p.objeto ? '' : ' prob') + '">Item: <b>' + esc(aj.objeto || '?') + '</b></span>' +
+      '<span class="pdat' + (p.tera ? '' : ' prob') + '">Tera: <b>' + esc(p.tera ? nombreTipo(p.tera) : 'not used') + '</b></span></div>' +
+      '<div class="rv-movs">' + (movs.join('') || '<small>No moves known.</small>') + '</div></div></div>';
+    // sus 6 huecos
+    var total = c.rival.total || 6;
+    h += '<div class="rv-tit">OPPONENT ROSTER <span>(' + lista.length + '/' + total + ' revealed' + (total > lista.length ? ' · ' + (total - lista.length) + ' not seen yet' : '') + ')</span></div><div class="rv-roster">';
+    for (var i = 0; i < total; i++) {
+      var x = lista[i];
+      if (!x) { h += '<div class="rv-hueco vacio2"><span class="pokeball"></span><span>Unrevealed</span></div>'; continue; }
+      h += '<button class="rv-hueco' + (x === p ? ' sel' : '') + (x.debilitado ? ' ko' : '') + '" data-rivalver="' + esc(x.especie) + '">' + dibujo(x.especie, colorTipo((x.tipos || [])[0])) +
+        '<span><b>' + esc(x.especie) + '</b><small>' + (x.debilitado ? 'fainted' : x.activo ? 'active · ' + Math.round(x.hp) + '%' : Math.round(x.hp) + '%') + '</small></span></button>';
+    }
+    h += '</div></div>';
     return h;
   }
 
@@ -1052,27 +1375,28 @@
     var lista = c.yo.equipo || [];
     if (!lista.length) return '<div class="vacio">Your team will show here when the battle starts.</div>';
     var gen = calc ? generacion(c) : null;
-    var h = '';
-    lista.forEach(function (p) {
+    var h = '<div class="tab-fija"><div class="tm-grid">';
+    for (var i = 0; i < 6; i++) {
+      var p = lista[i];
+      if (!p) { h += '<div class="tm-card vacio2"><span class="pokeball"></span><span>Slot ' + (i + 1) + '</span></div>'; continue; }
       var por = p.hpmax ? Math.round(p.hp / p.hpmax * 100) : 0;
       var tipos = [];
       try { var sp = gen && gen.species.get(toId(p.especie)); tipos = sp ? sp.types : []; } catch (e) { tipos = []; }
       var color = colorTipo(tipos[0]);
-      h += '<div class="tarjeta' + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
-        '<div class="cab">' + dibujo(p.especie, color) +
-        '<strong>' + esc(p.nombre || p.especie) + '</strong><span>Lv. ' + p.nivel + (p.activo ? ' · active' : '') +
-        (p.estado ? ' · ' + esc(ESTADO[p.estado] || p.estado) : '') + '</span>' +
-        '<em class="lento">' + (p.debilitado ? 'fainted' : p.hp + '/' + p.hpmax) + '</em></div>' +
-        '<div class="tiposFila">' + chipsTipos(p.tera ? [p.tera] : tipos) + (p.tera ? ' <small>(tera)</small>' : '') + '</div>' +
+      var st = p.stats || {};
+      var clave = st.atk || st.spa ? ((st.spa > st.atk ? 'SpA ' + st.spa : 'Atk ' + st.atk) + ' · Spe ' + st.spe) : '';
+      var datos = [p.objeto ? (gen ? nombreDato(gen, 'items', p.objeto) : p.objeto) : '', p.habilidad ? (gen ? nombreDato(gen, 'abilities', p.habilidad) : p.habilidad) : '',
+        p.teraTipo ? 'Tera ' + nombreTipo(p.teraTipo) : ''].filter(Boolean).join(' · ');
+      h += '<div class="tm-card' + (p.activo ? ' activo' : '') + (p.debilitado ? ' ko' : '') + '" style="--c:' + color + '">' +
+        '<div class="tm-cab">' + dibujo(p.especie, color) +
+        '<div class="tm-t"><b>' + esc(p.nombre || p.especie) + '</b><small>Lv. ' + p.nivel + (clave ? ' · ' + clave : '') + '</small></div>' +
+        '<div class="tm-d">' + (p.activo ? '<span class="tm-act">ACTIVE</span>' : chipsTipos(p.tera ? [p.tera] : tipos)) +
+        '<small class="' + claseBarra(por) + '">' + (p.debilitado ? 'fainted' : p.hp + '/' + p.hpmax) + (p.estado ? ' ' + esc(String(p.estado).toUpperCase()) : '') + '</small></div></div>' +
         '<div class="barra"><i class="' + claseBarra(por) + '" style="width:' + por + '%"></i></div>' +
-        '<div style="margin-top:5px">' + (p.movs || []).map(function (m) { return '<span class="chip">' + esc(gen ? nombreDato(gen, 'moves', m) : m) + '</span>'; }).join('') + '</div>' +
-        '<div class="stats">' +
-        (p.objeto ? '<span>Item: <b>' + esc(gen ? nombreDato(gen, 'items', p.objeto) : p.objeto) + '</b></span>' : '') +
-        (p.habilidad ? '<span>Ability: <b>' + esc(gen ? nombreDato(gen, 'abilities', p.habilidad) : p.habilidad) + '</b></span>' : '') +
-        (p.teraTipo ? '<span>Tera: <b>' + esc(nombreTipo(p.teraTipo)) + '</b></span>' : '') +
-        (p.stats && p.stats.atk ? '<span>Atk <b>' + p.stats.atk + '</b> · Def <b>' + p.stats.def + '</b> · SpA <b>' + p.stats.spa + '</b> · SpD <b>' + p.stats.spd + '</b> · Spe <b>' + p.stats.spe + '</b></span>' : '') +
-        '</div></div>';
-    });
+        '<div class="tm-datos">' + esc(datos) + '</div>' +
+        '<div class="tm-movs">' + (p.movs || []).map(function (m) { return pildoraMov(gen, m, true); }).join('') + '</div></div>';
+    }
+    h += '</div></div>';
     return h;
   }
 
@@ -1080,19 +1404,25 @@
    *  CHAT
    * ------------------------------------------------------------------ */
   var chatFirma = '';
+  var reglasAbiertas = false;
   function pintarChat() {
     var c = foto && foto.combate;
     var lineas = c && c.chat || [];
     var yo = foto && foto.usuario && foto.usuario.nombre || '';
-    var firma = filtroChat + '|' + lineas.length + '|' + (lineas.length ? lineas[lineas.length - 1].texto : '');
+    var firma = filtroChat + '|' + reglasAbiertas + '|' + lineas.length + '|' + (lineas.length ? lineas[lineas.length - 1].texto : '');
     if (firma === chatFirma) return;
     chatFirma = firma;
     var log = $('chatLog');
     var abajo = log.scrollTop + log.clientHeight >= log.scrollHeight - 30;
-    var h = '';
+    var h = '', reglas = [];
+    var RE_REGLA = /(Clause|Mod:|^Format:|Rated battle|^Rule|Timer|\bmod\b)/i;
+    var antesTurno = true;
     lineas.forEach(function (l) {
+      if (l.tipo === 'turno') antesTurno = false;
+      if (antesTurno && l.tipo !== 'chat' && RE_REGLA.test(l.texto)) { reglas.push(l.texto); return; }
       if (filtroChat === 'jugadores' && !(l.tipo === 'chat' && l.jugador)) return;
-      if (l.tipo === 'turno') h += '<div class="ln turno">' + esc(l.texto) + '</div>';
+      if (l.tipo === 'chat' && !l.quien && /\b(joined|left)$/.test(l.texto)) { h += '<div class="ln sistema">' + esc(l.texto) + '</div>'; return; }
+      if (l.tipo === 'turno') h += '<div class="ln turno"><span>' + esc(l.texto) + '</span></div>';
       else if (l.tipo === 'chat') {
         var mia = toId(l.quien) === toId(yo);
         h += '<div class="ln burbuja' + (mia ? ' mia' : l.jugador ? '' : ' espectador') + '">' + esc(mia ? 'You' : l.quien) + ': ' + esc(l.texto) + '</div>';
@@ -1100,8 +1430,13 @@
         // el ataque de cada Pokémon resaltado: los tuyos en ámbar, los del rival en rojo
         var m = /^(.*? (?:used|usó) )(.+?)(!?)$/.exec(l.texto);
         h += '<div class="ln ' + l.lado + '">' + (m ? esc(m[1]) + '<b class="mov">' + esc(m[2]) + '</b>' + esc(m[3]) : esc(l.texto)) + '</div>';
-      } else h += '<div class="ln">' + esc(l.texto) + '</div>';
+      } else h += '<div class="ln' + (antesTurno ? ' sistema' : '') + '">' + esc(l.texto) + '</div>';
     });
+    if (reglas.length) {
+      var fmt = (reglas.filter(function (r) { return /^Format:/i.test(r); })[0] || '').replace(/^Format:\s*/i, '');
+      h = '<div class="reglas"><button data-reglas="1"><span>Battle Rules' + (fmt ? ' · ' + esc(fmt) : '') + '</span><span>' + (reglasAbiertas ? '▴' : '▾') + '</span></button>' +
+        (reglasAbiertas ? '<div class="rg-txt">' + reglas.map(esc).join('<br>') + '</div>' : '') + '</div>' + h;
+    }
     log.innerHTML = h || '<div class="vacio">The battle log and chat show here.</div>';
     if (abajo) log.scrollTop = log.scrollHeight;
   }
@@ -1286,7 +1621,7 @@
       h = vistaHistorial();
       pie = '<span>Tap a link to watch the replay</span><span>L1 / R1: tabs</span>';
     } else if (verGuia) {
-      h = '<div class="guia">' + $('guia-volador').innerHTML + '</div>';
+      h = vistaGuia();
       pie = '<span>Right stick: scroll</span><span>L1 / R1: tabs</span>';
     } else if (enCombate) {
       if (pestana === 'calc') { h = '<div class="calc-fija">' + vistaCalc() + '</div>'; pie = '<span><b>Yellow</b> = changed by you</span><button class="copiar sec" data-restablecer="1">Reset</button>'; }
@@ -1296,6 +1631,7 @@
       var rs = foto.combate && foto.combate.resumen;
       if (pestana === 'chat') { pintarChat(); h = null; }
       else if (rs && pestana === 'calc') h = h.replace('<div class="calc-fija">', '<div class="calc-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
+      else if (rs && h.indexOf('<div class="tab-fija">') === 0) h = h.replace('<div class="tab-fija">', '<div class="tab-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
       else if (rs) h = '<div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>' + h;
     } else if (pant === 'buscando') h = vistaBuscando();
     else if (pant === 'fin') h = vistaFin();
@@ -1304,7 +1640,7 @@
 
     // con una lista abierta (Set, Item, Ability, Tera) no se repinta: si no, se cierra sola
     var listaAbierta = document.activeElement && document.activeElement.tagName === 'SELECT' && Date.now() - (window.__selAbierto || 0) < 20000;
-    $('vista').classList.toggle('fija', !!(enCombate && pestana === 'calc'));
+    $('vista').classList.toggle('fija', !!(enCombate && (pestana === 'calc' || ((pestana === 'rival' || pestana === 'equipo') && h && h.indexOf('<div class="tab-fija">') === 0))));
     if (h !== null && h !== ultimaVista && !listaAbierta) {
       var sc = $('vista').scrollTop;
       var lst = $('vista').querySelector('.cc-lista'), scl = lst ? lst.scrollTop : 0;
@@ -1341,6 +1677,12 @@
     if (!t) return;
     if (t.getAttribute('data-accion')) { enviarArriba({ accion: t.getAttribute('data-accion') }); return; }
     if (t.getAttribute('data-sdq')) { enviarArriba({ sdq: t.getAttribute('data-sdq') }); return; }
+    if (t.getAttribute('data-reglas')) { reglasAbiertas = !reglasAbiertas; chatFirma = ''; pintarChat(); return; }
+    if (t.id === 'chatEnviar') { var tx = $('chatTexto'); if (tx.value.trim()) { enviarArriba({ chat: tx.value }); tx.value = ''; tx.blur(); } return; }
+    if (t.getAttribute('data-guiarating')) { guiaRating = t.getAttribute('data-guiarating'); try { localStorage.setItem('hudRating', guiaRating); } catch (e) { /* nada */ } ultimaVista = ''; pintar(); return; }
+    if (t.getAttribute('data-guiatab')) { guiaTab = t.getAttribute('data-guiatab'); ultimaVista = ''; pintar(); $('vista').scrollTop = 0; return; }
+    if (t.hasAttribute('data-guiatipo')) { var gt = t.getAttribute('data-guiatipo'); var ahora = guiaTipo === null ? tipoRivalMonotype() : guiaTipo; guiaTipo = gt && gt !== ahora ? gt : ''; ultimaVista = ''; pintar(); return; }   // '' = ver todos
+    if (t.getAttribute('data-rivalver')) { rivalVer = t.getAttribute('data-rivalver'); ultimaVista = ''; pintar(); return; }
     if (t.getAttribute('data-rivalcalc')) { rivalCalc = t.getAttribute('data-rivalcalc'); ultimaVista = ''; pintar(); return; }
     if (t.parentNode.id === 'pestanas' && t.getAttribute('data-p')) {
       pestana = t.getAttribute('data-p');
