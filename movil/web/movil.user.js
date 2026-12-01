@@ -1449,6 +1449,33 @@
 		}
 	}
 
+	/* ------------------------------------------------------------------ *
+	 *  TECLADO: Showdown pone el cursor en el chat cada vez que tocas la sala,
+	 *  y en el móvil eso saca el teclado con cada botón. Aquí el teclado solo
+	 *  sale si tocas tú el cuadro del chat de un combate.
+	 * ------------------------------------------------------------------ */
+	var tocoChat = false;
+	function enChatDeCombate(t) {
+		var c = t && t.closest ? t.closest('.chat-log-add') : null;
+		var sala = c && c.closest('.ps-room');
+		return c && sala && sala.querySelector('.battle') ? c : null;
+	}
+	function cajaDeChat(c) { return c && c.querySelector('textarea, [contenteditable]'); }
+	document.addEventListener('pointerdown', function (e) {
+		var c = enChatDeCombate(e.target);
+		tocoChat = !!c;
+		var caja = cajaDeChat(c);
+		if (caja) caja.inputMode = 'text';
+	}, true);
+	document.addEventListener('click', function (e) {
+		var caja = cajaDeChat(enChatDeCombate(e.target));
+		if (caja && document.activeElement === caja) { caja.blur(); caja.focus(); }
+	}, true);
+	document.addEventListener('focusin', function (e) {
+		if (!enChatDeCombate(e.target) || tocoChat) return;
+		e.target.inputMode = 'none';
+	}, true);
+
 	var pendiente = false;
 	function pedirRepaso() {
 		if (pendiente) return;
