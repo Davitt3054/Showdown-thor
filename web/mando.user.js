@@ -106,6 +106,9 @@
 		'#tg-hud.on{opacity:1;}',
 		'#thor-ficha{position:fixed;left:6px;z-index:2147482000;width:min(330px,46vw);padding:6px 10px 8px;border-radius:10px;background:#191c22;color:#eceef1;border:1.5px solid #30353f;box-shadow:0 8px 24px rgba(0,0,0,.55);font:13px/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;}',
 		'#thor-ficha[hidden]{display:none;}',
+		'#thor-ficha .tooltip{position:static;width:auto;border:0;background:none;}',
+		'#thor-ficha h2 small{font-weight:400;color:#a2a8b3;}#thor-ficha p{margin:3px 0;font-size:13px;color:#d6dae1;}#thor-ficha p.tooltip-section,#thor-ficha .section{border-top:1px solid #30353f;padding-top:3px;}',
+		'.thor-info-luz{outline:3px solid #e9b44c !important;outline-offset:2px;border-radius:8px;filter:drop-shadow(0 0 6px rgba(233,180,76,.9)) !important;}',
 		'#thor-ficha h2{margin:0 0 4px;font-size:16px;}#thor-ficha h2 small{font-weight:400;color:#a2a8b3;font-size:12px;}',
 		'#thor-ficha p{margin:3px 0;}#thor-ficha b{color:#fff;}',
 		'#thor-ficha .tf-t,#thor-ficha .tf-movs span{display:inline-block;margin:0 4px 3px 0;padding:1px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);font-size:11px;font-weight:700;}',
@@ -136,7 +139,7 @@
 		'<b>B</b> back / undo your choice<br>' +
 		'<b>X</b> team (switch)<br>' +
 		'<b>Y</b> Tera<br>' +
-		'<b>R2</b> inspect Pokémon · <b style="min-width:0">L2</b> your team<br>' +
+		'<b>R2</b> info (foe first) · <b style="min-width:0">L2</b> info (your moves)<br>' +
 		'<b>L1 / R1</b> bottom screen tabs<br>' +
 		'<b>Start</b> Home ⇄ battle<br>' +
 		'<b>Select</b> hold = help<br>' +
@@ -170,7 +173,7 @@
 	function toast(msg, ms) {
 		mountUI();
 		hud.textContent = msg;
-		hud.classList.toggle('abajo', !!state.inspect);
+		hud.classList.toggle('abajo', !!(state.inspect || state.info));
 		hud.classList.add('on');
 		clearTimeout(hudTimer);
 		if (ms !== 0) hudTimer = setTimeout(function () { if (!state.inspect) hud.classList.remove('on'); }, ms || 2200);
@@ -637,6 +640,132 @@
 	}
 	setInterval(fichaDentro, 120);
 
+	/* ------------------------------------------------------------------ *
+	 *  MODO INFO (R2 / L2): tres filas fijas, siempre en el mismo orden
+	 *    fila 0 · RIVAL: los del campo y luego los de sus pokéballs (los no vistos, «?»)
+	 *    fila 1 · TÚ: los del campo y luego los de tus pokéballs
+	 *    fila 2 · TUS ATAQUES (los del Pokémon que eliges ahora)
+	 *  ▲▼ cambia de fila, ◀▶ el siguiente/anterior. R2, L2, B o A salen.
+	 *  La ficha sale siempre arriba a la izquierda (la de Showdown, en oscuro).
+	 * ------------------------------------------------------------------ */
+	var NOMBRE_FILA = ['FOE', 'YOU', 'YOUR MOVES'];
+	function filasInfo(room) {
+		var b = room.battle, filas = [[], [], []];
+		var fs = b.farSide, ns = b.nearSide;
+		var activos = (fs.active || []).filter(Boolean);
+		activos.forEach(function (p) { filas[0].push({ t: 'rival', p: p, campo: true }); });
+		(fs.pokemon || []).forEach(function (p) { if (activos.indexOf(p) < 0) filas[0].push({ t: 'rival', p: p, campo: false }); });
+		var total = fs.totalPokemon || 6;
+		for (var k = filas[0].length; k < total; k++) filas[0].push({ t: 'oculto' });
+		var mios = (room.request && room.request.side && room.request.side.pokemon) || b.myPokemon || [];
+		mios.forEach(function (sp, i) { if (sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: true }); });
+		mios.forEach(function (sp, i) { if (!sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: false }); });
+		var req = null, slot = 0;
+		try { req = room.choices && room.choices.currentMoveRequest(); slot = room.choices.index(); } catch (e) { req = null; }
+		if (!req && room.request && room.request.active) req = room.request.active[0];
+		(req && req.moves || []).forEach(function (m, i) { filas[2].push({ t: 'mov', m: m, i: i, slot: Math.min(slot, (ns.active || []).length - 1) }); });
+		return filas;
+	}
+	function clientePara(b, sp) {
+		var lista = (b.nearSide && b.nearSide.pokemon) || [];
+		for (var i = 0; i < lista.length; i++) if (lista[i].ident === sp.ident || lista[i].name === String(sp.ident || '').replace(/^p\d: /, '')) return lista[i];
+		return null;
+	}
+	function htmlInfo(room, it) {
+		var b = room.battle, tt = b.scene && b.scene.tooltips;
+		try {
+			if (it.t === 'oculto') return '<h2>?</h2><p>Not revealed yet.</p>';
+			if (it.t === 'rival' && tt) return tt.showPokemonTooltip(it.p, null, it.campo);
+			if (it.t === 'mio' && tt) return tt.showPokemonTooltip(clientePara(b, it.sp), it.sp, it.campo);
+			if (it.t === 'mov' && tt) {
+				var activo = (b.nearSide.active || [])[it.slot] || (b.nearSide.active || []).filter(Boolean)[0];
+				var sp = null, mios = (room.request && room.request.side && room.request.side.pokemon) || [];
+				for (var i = 0; i < mios.length; i++) if (activo && mios[i].ident.replace(/^p\d: /, '') === activo.name) sp = mios[i];
+				return tt.showMoveTooltip(b.dex.moves.get(it.m.id || it.m.move), '', activo, sp || mios[0]);
+			}
+		} catch (e) { /* abajo, la ficha propia */ }
+		if (it.t === 'mio') { pintarFichaPropia(room, it.sp); return null; }
+		return '<h2>' + escH((it.p && it.p.speciesForme) || (it.m && (it.m.move || it.m.id)) || '?') + '</h2>';
+	}
+	/** Lo que se ilumina en pantalla mientras miras su ficha. */
+	function elementoInfo(room, it) {
+		var cont = salaEl(room);
+		if (!cont) return null;
+		if (it.t === 'mov') return cont.querySelector('.movemenu button.movebutton[data-cmd^="/move ' + (it.i + 1) + '"]');
+		var p = it.t === 'rival' ? it.p : it.t === 'mio' ? clientePara(room.battle, it.sp) : null;
+		if (!p) return null;
+		if (it.campo && p.sprite && p.sprite.$el && p.sprite.$el[0]) return p.sprite.$el[0];
+		var lado = it.t === 'rival' ? room.battle.farSide : room.battle.nearSide;
+		var n = (lado.pokemon || []).indexOf(p);
+		return n >= 0 ? cont.querySelector('[data-tooltip="pokemon|' + (it.t === 'rival' ? 1 : 0) + '|' + n + '"]') : null;
+	}
+	var infoLuz = null;
+	function pintarInfo() {
+		var room = salaCombate();
+		if (!room || !room.battle || !state.info) { cerrarInfo(); return; }
+		var filas = filasInfo(room);
+		var f = state.info.fila;
+		if (!filas[f].length) { f = [0, 1, 2].filter(function (x) { return filas[x].length; })[0]; if (f == null) { cerrarInfo(); return; } state.info.fila = f; }
+		var fila = filas[f];
+		state.info.i = Math.max(0, Math.min(state.info.i, fila.length - 1));
+		var it = fila[state.info.i];
+		var html = htmlInfo(room, it);
+		if (html !== null) {
+			if (!fichaPropia) { fichaPropia = el('div'); fichaPropia.id = 'thor-ficha'; }
+			if (!fichaPropia.isConnected) document.body.appendChild(fichaPropia);
+			fichaPropia.innerHTML = '<div class="tooltip">' + html + '</div>';
+			var esc = salaEl(room) && salaEl(room).querySelector('.battle');
+			var br = esc ? esc.getBoundingClientRect() : { top: 40 };
+			fichaPropia.style.top = Math.max(br.top, 0) + 6 + 'px';
+			fichaPropia.hidden = false;
+		}
+		if (infoLuz) infoLuz.classList.remove('thor-info-luz');
+		infoLuz = elementoInfo(room, it);
+		if (infoLuz) infoLuz.classList.add('thor-info-luz');
+		var nombre = it.t === 'oculto' ? '?' : it.t === 'mov' ? (it.m.move || it.m.id) : it.t === 'mio' ? String(it.sp.ident || '').replace(/^p\d: /, '') : it.p.speciesForme;
+		toast('ℹ ' + NOMBRE_FILA[f] + ' · ' + (state.info.i + 1) + '/' + fila.length + ' · ' + nombre + ' · ▲▼ row · ◀▶ next · R2/B exit', 0);
+	}
+	function abrirInfo(fila) {
+		if (state.inspect) setInspect(false);
+		hideTooltip();
+		state.info = { fila: fila, i: 0 };
+		var room = salaCombate();
+		// L2 empieza en el ataque marcado
+		if (fila === 2 && state.cur && state.cur.matches && state.cur.matches('.movebutton')) {
+			var mm = /^\/move (\d)/.exec(state.cur.getAttribute('data-cmd') || '');
+			if (mm) state.info.i = +mm[1] - 1;
+		}
+		state.antesInfo = state.cur;
+		clearCur();
+		pintarInfo();
+	}
+	function moverInfo(dir) {
+		if (!state.info) return;
+		var room = salaCombate();
+		if (!room) { cerrarInfo(); return; }
+		var filas = filasInfo(room);
+		if (dir === 'up' || dir === 'down') {
+			var f = state.info.fila;
+			for (var n = 0; n < 3; n++) {
+				f = (f + (dir === 'down' ? 1 : 2)) % 3;
+				if (filas[f].length) break;
+			}
+			state.info.fila = f; state.info.i = 0;
+		} else {
+			var len = filas[state.info.fila].length || 1;
+			state.info.i = (state.info.i + (dir === 'right' ? 1 : len - 1)) % len;
+		}
+		pintarInfo();
+	}
+	function cerrarInfo() {
+		state.info = null;
+		if (infoLuz) { infoLuz.classList.remove('thor-info-luz'); infoLuz = null; }
+		quitarFichaPropia();
+		hud.classList.remove('on', 'abajo');
+		var antes = state.antesInfo; state.antesInfo = null;
+		if (antes && antes.isConnected) { setCur(antes); state.cursorOn = true; }
+	}
+
 	/** L2: ficha de tus Pokémon, uno tras otro, con tus datos de verdad (stats, objeto, ataques). */
 	var fichaPropia = null;
 	function fichaMios() {
@@ -1057,7 +1186,10 @@
 		var nueva = function (loc, obj) {
 			try {
 				var gt = this.battle && this.battle.gameType;
-				if (loc && loc.x && (gt === 'doubles' || gt === 'multi')) {
+				// rivales (al fondo): los dos se separan; tuyos (delante): solo se aparta el de la izquierda,
+				// el de la derecha se queda donde lo pone Showdown para no meterse bajo los ataques
+				var cerca = (+loc.z || 0) < 100;
+				if (loc && loc.x && (gt === 'doubles' || gt === 'multi') && (!cerca || loc.x < 0)) {
 					var copia = {};
 					for (var k in loc) copia[k] = loc[k];
 					copia.x = loc.x * SEPARAR;
@@ -1821,6 +1953,7 @@
 	/** Decide qué pantalla toca según lo que esté pasando. */
 	function contexto() {
 		if (state.helpOpen) return 'ayuda';
+		if (state.info) return 'info';
 		if (state.titulo) return 'titulo';
 		if (capas.hecho && !capas.repes.hidden) return 'repes';
 		if (popupScope()) return 'popup';
@@ -1893,8 +2026,8 @@
 		var ctx = contexto();
 		state.ctx = ctx;
 		var room = P.room;
-		var base = ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect' ? state.ctxBase || 'generico' : ctx;
-		if (!(ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect')) state.ctxBase = ctx;
+		var base = ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect' || ctx === 'info' ? state.ctxBase || 'generico' : ctx;
+		if (!(ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect' || ctx === 'info')) state.ctxBase = ctx;
 
 		if (capas.titulo.hidden === state.titulo) capas.titulo.hidden = !state.titulo;
 		var verInicio = base === 'inicio', verBusca = base === 'buscando', verFin = base === 'fin';
@@ -1943,7 +2076,7 @@
 		if (!esCombate(room)) colocarL1(null);
 		if (dos.hay) enviarEstado(false);
 		else if (hayAbajo()) abajoCambia(true);
-		if (antes !== ctx && !(ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect' || antes === 'popup' || antes === 'ayuda' || antes === 'inspect')) {
+		if (antes !== ctx && !(ctx === 'popup' || ctx === 'ayuda' || ctx === 'inspect' || ctx === 'info' || antes === 'popup' || antes === 'ayuda' || antes === 'inspect')) {
 			if (CURSOR_A_DEMANDA[ctx]) state.cursorOn = false;
 			if (state.cur && (!currentValid() || cursorDormido())) clearCur();
 		}
@@ -2610,6 +2743,7 @@
 	var COMBATE_ELIGIENDO = { 'ataques': 1, 'cambio': 1, 'cambio-forzado': 1, 'equipo-previo': 1, 'objetivo': 1 };
 
 	function cruceta(dir) {
+		if (state.info) { moverInfo(dir); return; }
 		state.ctx = contexto();
 		if (state.ctx === 'titulo') { cerrarTitulo(); return; }
 		if (state.ctx === 'inicio' && (dir === 'left' || dir === 'right') && !(state.cursorOn && currentValid() && state.cur.closest('.thor-menu, .thor-reto'))) {
@@ -2642,6 +2776,15 @@
 			return;
 		}
 		if (ctx === 'titulo') { cerrarTitulo(); return; }
+		// MODO INFO: R2 / L2 / B / A salen; el resto no hace nada (la cruceta va por cruceta())
+		if (state.info) {
+			if (nombre === 'R2' || nombre === 'L2' || nombre === 'B' || nombre === 'A') cerrarInfo();
+			return;
+		}
+		if ((nombre === 'R2' || nombre === 'L2') && esCombate(ps() && ps().room) && ctx !== 'fin' && ctx !== 'fin-oculto' && ctx !== 'popup') {
+			abrirInfo(nombre === 'R2' ? 0 : 2);
+			return;
+		}
 		// L1 / R1: pestañas de la pantalla de abajo (sin ella: formato en el inicio, salas en el resto)
 		if (nombre === 'L1' || nombre === 'R1') {
 			var d = nombre === 'L1' ? -1 : 1;
@@ -2651,7 +2794,6 @@
 			else cycleTab(d);
 			return;
 		}
-		if (nombre === 'L2') { if (esCombate(ps() && ps().room)) fichaMios(); return; }
 		if (nombre === 'L3' || nombre === 'R3') return;   // libres
 		// Ventanas de Showdown, inspección y listas: navegación normal
 		// A con la inspección puesta: se quita y, si lo marcado es un botón (ataque, objetivo...), se pulsa
@@ -2870,7 +3012,7 @@
 	if (document.body) mountUI(); else document.addEventListener('DOMContentLoaded', mountUI);
 	requestAnimationFrame(frame);
 	window.__thorMandoState = state;
-	window.__thor = { contexto: contexto, pintar: pintar, pulsar: pulsar, state: state,
+	window.__thor = { contexto: contexto, pintar: pintar, pulsar: pulsar, cruceta: cruceta, state: state,
 		recibe: recibe, abajoCambia: abajoCambia, instantanea: instantanea, dos: dos, toast: toast };
 	setTimeout(function () { if (window.__thorEquipo) __thorEquipo.cambio = function () { enviarEstado(true); }; }, 0);
 })();
