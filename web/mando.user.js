@@ -1089,8 +1089,13 @@
 			// daño calculado abajo ("45–53%", "KO"): debajo de la eficacia
 			var nm = /^\/move (\d)/.exec(btn.getAttribute('data-cmd') || '');
 			var dano = nm && dos.danos ? dos.danos[+nm[1] - 1] || '' : '';
-			if (dano) { if (btn.getAttribute('data-thor-d') !== dano) btn.setAttribute('data-thor-d', dano); }
-			else if (btn.hasAttribute('data-thor-d')) btn.removeAttribute('data-thor-d');
+			// la etiqueta de la esquina lleva la eficacia y, si lo hay, el daño: «x1 · 28–33%» (así no pisa los PP)
+			var chip = etiqueta ? etiqueta + (dano ? ' · ' + dano : '') : dano;
+			if (chip) { if (btn.getAttribute('data-thor-chip') !== chip) btn.setAttribute('data-thor-chip', chip); }
+			else if (btn.hasAttribute('data-thor-chip')) btn.removeAttribute('data-thor-chip');
+			if (btn.hasAttribute('data-thor-d')) btn.removeAttribute('data-thor-d');
+			var ko = /^KO/.test(dano);
+			if (ko !== btn.hasAttribute('data-thor-ko')) { if (ko) btn.setAttribute('data-thor-ko', ''); else btn.removeAttribute('data-thor-ko'); }
 		}
 	}
 	/* ------------------------------------------------------------------ *
