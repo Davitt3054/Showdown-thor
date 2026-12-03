@@ -166,6 +166,9 @@
   .cc-arriba { min-height: 34px; display: flex; align-items: center; padding: 3px 6px; border-radius: 8px; background: var(--fila); border: 1.5px solid var(--borde); overflow: hidden; }
   .cc-arriba .orden { margin: 0; font-size: 11.5px; white-space: nowrap; overflow-x: auto; }
   .cc-arriba .contra { margin: 0; gap: 4px; font-size: 11px; flex-wrap: nowrap; }
+  .cc-arriba .contra2 { display: flex; flex-direction: column; gap: 3px; min-width: 0; width: 100%; }
+  .cc-arriba .contra2 .contra span { width: 26px; flex: none; }
+  .cc-arriba .contra button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
   .cc-arriba .contra button { padding: 3px 8px; font-size: 13px; }
   .cc-der .pasos { margin: 0; gap: 4px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .cc-der .paso { padding: 2px; gap: 2px; border-radius: 8px; }
@@ -1001,12 +1004,13 @@
     var act = (c.yo.equipo || []).filter(function (p) { return p.activo && !p.debilitado; });
     return act.filter(function (p) { return p.especie === c.yoActual; })[0] || act[0] || (c.yo.equipo || []).filter(function (p) { return p.activo; })[0];
   }
-  var rivalCalc = '';
+  var rivalCalc = '', yoCalc = '';
   function vistaCalc() {
     var c = foto.combate;
     if (!calc) return '<div class="vacio">The calculator hasn\'t loaded.</div>';
     var gen = generacion(c);
-    var mio = miActivo(c);
+    var misVivos = (c.yo.equipo || []).filter(function (p) { return p.activo && !p.debilitado; });
+    var mio = misVivos.filter(function (p) { return p.especie === yoCalc; })[0] || miActivo(c);
     var rivalesVivos = (c.rival.equipo || []).filter(function (p) { return p.activo && !p.debilitado; });
     var rival = rivalesVivos.filter(function (p) { return p.especie === rivalCalc; })[0] || rivalesVivos[0];
     if (!gen || !mio || !rival) return '<div class="vacio">Damage for each move will show here once the battle starts.</div>';
@@ -1023,7 +1027,8 @@
     // stat que importa según el ataque marcado (o el más fuerte)
     var marcado = c.marcado;
     var categoria = 'Special';
-    var filas = (c.ataques.length ? c.ataques.map(function (m, i) { return { nombre: m.nombre, id: m.id, i: i, desact: m.desactivado, efecto: m.efecto }; })
+    var usaPeticion = c.ataques.length && (!c.yoActual || mio.especie === c.yoActual);
+    var filas = (usaPeticion ? c.ataques.map(function (m, i) { return { nombre: m.nombre, id: m.id, i: i, desact: m.desactivado, efecto: m.efecto }; })
       : (mio.movs || []).map(function (id, i) { return { nombre: nombreDato(gen, 'moves', id), id: id, i: i }; }))
       .map(function (m) { m.d = dano(gen, yoP, suP, nombreDato(gen, 'moves', m.id || m.nombre), campo); return m; });
     var ref = filas[marcado] || filas.filter(function (f) { return f.d && !f.d.estado; }).sort(function (x, y) { return y.d.max - x.d.max; })[0];
@@ -1047,10 +1052,15 @@
     h += celda('tera', 'Tera', aj.tera ? nombreTipo(aj.tera) : 'Not used', aj.origen.tera);
     h += '</div><div class="cc-der"><div class="cc-arriba">';
     // recuadro de arriba a la derecha: en dobles, contra qué rival; si no, el orden de velocidad
-    if (rivalesVivos.length > 1) {
-      h += '<div class="contra"><span>' + esc(mio.especie) + ' vs</span>' + rivalesVivos.map(function (p) {
-        return '<button data-rivalcalc="' + esc(p.especie) + '"' + (p === rival ? ' class="on"' : '') + '>' + esc(p.especie) + '</button>';
-      }).join('') + '</div>';
+    if (rivalesVivos.length > 1 || misVivos.length > 1) {
+      // dobles: elige cuál de los tuyos ataca (arriba) y a qué rival (abajo)
+      h += '<div class="contra2">' +
+        '<div class="contra"><span>You</span>' + misVivos.map(function (p) {
+          return '<button data-yocalc="' + esc(p.especie) + '"' + (p === mio ? ' class="on"' : '') + '>' + esc(p.especie) + '</button>';
+        }).join('') + '</div>' +
+        '<div class="contra"><span>vs</span>' + rivalesVivos.map(function (p) {
+          return '<button data-rivalcalc="' + esc(p.especie) + '"' + (p === rival ? ' class="on"' : '') + '>' + esc(p.especie) + '</button>';
+        }).join('') + '</div></div>';
     } else h += ordenVelocidad(gen, c);
     h += '</div><div class="pasos">';
     h += paso('mi', miStat, 'Your ' + STAT[miStat], misB[miStat] || 0, a.misBoosts && a.misBoosts[miStat] !== undefined);
@@ -1683,6 +1693,7 @@
     if (t.getAttribute('data-guiatab')) { guiaTab = t.getAttribute('data-guiatab'); ultimaVista = ''; pintar(); $('vista').scrollTop = 0; return; }
     if (t.hasAttribute('data-guiatipo')) { var gt = t.getAttribute('data-guiatipo'); var ahora = guiaTipo === null ? tipoRivalMonotype() : guiaTipo; guiaTipo = gt && gt !== ahora ? gt : ''; ultimaVista = ''; pintar(); return; }   // '' = ver todos
     if (t.getAttribute('data-rivalver')) { rivalVer = t.getAttribute('data-rivalver'); ultimaVista = ''; pintar(); return; }
+    if (t.getAttribute('data-yocalc')) { yoCalc = t.getAttribute('data-yocalc'); ultimaVista = ''; pintar(); return; }
     if (t.getAttribute('data-rivalcalc')) { rivalCalc = t.getAttribute('data-rivalcalc'); ultimaVista = ''; pintar(); return; }
     if (t.parentNode.id === 'pestanas' && t.getAttribute('data-p')) {
       pestana = t.getAttribute('data-p');
