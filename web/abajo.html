@@ -226,7 +226,8 @@
   .rv-hueco.sel { border-color: #4f8fe0; box-shadow: 0 0 8px rgba(79, 143, 224, .35); }
   .rv-hueco.ko { opacity: .45; }
   /* TEAM: 6 a la vez en 2×3 */
-  .tm-grid { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .tm-grid { flex: 1 1 auto !important; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(min-content, 1fr); gap: 5px; overflow-y: auto; overscroll-behavior: contain; }
+  .tm-card > * { flex: none; }   /* nada se aplasta: si no cabe, la pestaña se desliza */
   .tm-card { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 3px; padding: 5px 7px; border-radius: 11px; background: var(--fila); border: 1.5px solid var(--borde); }
   .tm-card.activo { border-color: #4f8fe0; box-shadow: 0 0 10px rgba(79, 143, 224, .25); }
   .tm-card.ko { opacity: .45; }
@@ -504,6 +505,20 @@
   .ln.turno { align-self: stretch; display: flex; align-items: center; gap: 8px; background: none; padding: 0; margin: 8px 0 2px; }
   .ln.turno::before, .ln.turno::after { content: ""; flex: 1; height: 1px; background: #3a4150; }
   .ln.turno span { padding: 1px 12px; border-radius: 999px; border: 1px solid #4b5160; background: #1b1f27; }
+  .mu table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+  .mu th { font-weight: 400; vertical-align: middle; }
+  .mu th small { display: block; font-size: 9.5px; line-height: 1.1; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mu th .circulo { margin: 0 auto 1px; }
+  .mu tr > th:first-child { width: 58px; }
+  .mu td { padding: 3px 2px; border-radius: 7px; text-align: center; background: #1b1f27; border: 1px solid var(--borde); font: 700 12.5px/1.25 var(--titulo); }
+  .mu td span { display: block; white-space: nowrap; }
+  .mu td .ida { color: #e8ecf3; } .mu td .vuelta { color: #aab6c8; font-weight: 400; }
+  .mu td b { color: var(--mostaza); }
+  .mu td.bien { background: rgba(95, 200, 120, .2); border-color: #3f7d52; }
+  .mu td.mal { background: rgba(224, 87, 78, .2); border-color: #8a2f29; }
+  .mu td.gris, .mu tr.ko th, .mu th.ko { opacity: .4; }
+  .mu-ley, .mu-pie { font-size: 11.5px; color: var(--suave); margin: 2px 2px 4px; }
+  #chatLog .resumen-turno.chat-rt { flex: none; margin: 6px 0 2px; font-size: 13.5px; }
   #rapidos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin-bottom: 10px; }
   #rapidos button { height: 40px; padding: 0 6px; border-radius: 999px; border: 1.5px solid #4b5f7a; background: #26354a; font: 700 17px/1 var(--letra); cursor: pointer; }
   #rapidos button:active { background: var(--mostaza); color: var(--oscuro); }
@@ -1091,6 +1106,81 @@
   }
 
   /* ------------------------------------------------------------------ *
+   *  MATCHUP: tus 6 contra los Pokémon del rival que ya han salido.
+   *  En cada casilla: tu mejor golpe (→), el suyo (←) y ⚡ si eres más rápido.
+   * ------------------------------------------------------------------ */
+  var matchupCache = { firma: '', html: '' };
+  // si aún no se le conoce ningún ataque: un golpe típico de cada uno de sus tipos [físico, especial]
+  var STAB_TIPICO = { Normal: ['Body Slam', 'Hyper Voice'], Fire: ['Flare Blitz', 'Flamethrower'], Water: ['Liquidation', 'Surf'],
+    Electric: ['Wild Charge', 'Thunderbolt'], Grass: ['Wood Hammer', 'Energy Ball'], Ice: ['Icicle Crash', 'Ice Beam'],
+    Fighting: ['Close Combat', 'Focus Blast'], Poison: ['Gunk Shot', 'Sludge Bomb'], Ground: ['Earthquake', 'Earth Power'],
+    Flying: ['Brave Bird', 'Hurricane'], Psychic: ['Zen Headbutt', 'Psychic'], Bug: ['U-turn', 'Bug Buzz'], Rock: ['Stone Edge', 'Power Gem'],
+    Ghost: ['Poltergeist', 'Shadow Ball'], Dragon: ['Outrage', 'Draco Meteor'], Dark: ['Knock Off', 'Dark Pulse'],
+    Steel: ['Iron Head', 'Flash Cannon'], Fairy: ['Play Rough', 'Moonblast'] };
+  function esMonotype(c) { return /monotype/i.test(c && c.formato || ''); }
+  function vistaMatchup() {
+    var c = foto && foto.combate;
+    if (!c || !calc) return '<div class="vacio">The matchup table shows during a battle.</div>';
+    var gen = generacion(c);
+    var mios = (c.yo.equipo || []).slice(0, 6);
+    var suyos = (c.rival.equipo || []).slice(0, 6);
+    if (!gen || !mios.length) return '<div class="vacio">The matchup table shows during a battle.</div>';
+    if (!suyos.length) return '<div class="vacio">No foe Pokémon seen yet.<br>They are added here as they come out.</div>';
+    cargarSets(c.formato);
+    var firma = JSON.stringify([c.formato, c.clima, mios.map(function (p) { return [p.especie, p.hp, p.debilitado, p.objeto, p.movs]; }),
+      suyos.map(function (p) { return [p.especie, p.hp, p.debilitado, p.objeto, p.habilidad, p.movs, p.tera, ajustes[p.especie]]; }), !!sets[c.formato]]);
+    if (firma === matchupCache.firma) return matchupCache.html;
+    var campo = campoCalc(c, {});
+    function mejor(at, df, movs) {
+      var best = null;
+      movs.forEach(function (m) {
+        var d = dano(gen, at, df, nombreDato(gen, 'moves', m), campo);
+        if (d && !d.estado && d.max > 0 && (!best || d.max > best.max)) best = d;
+      });
+      return best;
+    }
+    function txt(d) { return !d ? '–' : d.minAbs >= d.actual ? 'KO' : d.maxAbs >= d.actual ? 'KO?' : Math.round(d.max) + '%'; }
+    function color(p) { try { var sp = gen.species.get(toId(p.especie)); if (sp) return colorTipo(sp.types[0]); } catch (e) { /* nada */ } return '#8a93a8'; }
+    var datosRival = suyos.map(function (r) {
+      var aj = ajustesRival(c, r);
+      var movs = [];
+      (r.movs || []).concat(aj.movsProbables || []).forEach(function (m) { if (movs.map(toId).indexOf(toId(m)) < 0) movs.push(m); });
+      var estimado = false;
+      if (!movs.length) {
+        try {
+          var sp = gen.species.get(toId(r.especie)), fis = sp.baseStats.atk >= sp.baseStats.spa ? 0 : 1;
+          sp.types.forEach(function (t) { if (STAB_TIPICO[t]) movs.push(STAB_TIPICO[t][fis]); });
+          estimado = movs.length > 0;
+        } catch (e) { /* nada */ }
+      }
+      var vr = velocidadRival(gen, c, r, aj);
+      return { r: r, p: rivalPokemonCalc(gen, r, aj, {}), movs: movs, estimado: estimado, vel: vr ? (vr.panueloSeguro ? Math.floor(vr.max * 1.5) : vr.max) : 0 };
+    });
+    var h = '<div class="mu"><div class="mu-ley">→ your best hit · ← their best hit · <b>⚡</b> you are faster</div><table><tr><th></th>' +
+      datosRival.map(function (x) {
+        return '<th class="' + (x.r.debilitado ? 'ko' : '') + '">' + dibujo(x.r.especie, color(x.r), ';width:30px;height:30px') + '<small>' + esc(x.r.especie) + '</small></th>';
+      }).join('') + '</tr>';
+    mios.forEach(function (m) {
+      var yoP = miPokemonCalc(gen, c, m, {}, '');
+      var miVel = m.stats && m.stats.spe || 0;
+      h += '<tr class="' + (m.debilitado ? 'ko' : '') + '"><th>' + dibujo(m.especie, color(m), ';width:30px;height:30px') + '<small>' + esc(m.especie) + '</small></th>';
+      datosRival.forEach(function (x) {
+        if (!yoP || !x.p) { h += '<td>?</td>'; return; }
+        var ida = mejor(yoP, x.p, m.movs || []), vuelta = mejor(x.p, yoP, x.movs);
+        var a = ida ? Math.min(ida.max, 100) : 0, b = vuelta ? Math.min(vuelta.max, 100) : 0;
+        var rapido = miVel && x.vel ? miVel > x.vel : null;
+        var nota = a - b + (rapido === true ? 15 : rapido === false ? -15 : 0);
+        var clase = m.debilitado || x.r.debilitado ? 'gris' : nota >= 20 ? 'bien' : nota <= -20 ? 'mal' : 'medio';
+        h += '<td class="' + clase + '"><span class="ida">→' + txt(ida) + (rapido ? ' <b>⚡</b>' : '') + '</span><span class="vuelta">←' + (x.estimado && vuelta ? '~' : '') + txt(vuelta) + '</span></td>';
+      });
+      h += '</tr>';
+    });
+    h += '</table><div class="mu-pie">Their moves: seen + likely set (~ = guessed from their types until they attack). Green = good for you, red = careful.</div></div>';
+    matchupCache = { firma: firma, html: h };
+    return h;
+  }
+
+  /* ------------------------------------------------------------------ *
    *  GUÍA: HUD Monotype Volador (Cruces · Mi Equipo · Reglas)
    * ------------------------------------------------------------------ */
   var GUIA_CRUCES = [
@@ -1189,10 +1279,13 @@
     var sala = foto && foto.combate ? (foto.combate.formato || '') + (foto.combate.rival && foto.combate.rival.nombre) : '';
     if (sala !== guiaTocada) { guiaTocada = sala; guiaTipo = null; }   // combate nuevo: vuelve a elegir solo
     var tipo = guiaTipo === null ? auto : guiaTipo;   // null = el del rival (solo), '' = todos
-    var h = '<div class="gv"><div class="nav">' + [['cruces', '⚔️ Cruces (18)'], ['equipo', '🦅 Mi Equipo'], ['reglas', '📋 Reglas']].map(function (b) {
+    var enBatalla = !!(foto && foto.pantalla === 'combate' && foto.combate);
+    if (guiaTab === 'matchup' && !enBatalla) guiaTab = 'cruces';
+    var h = '<div class="gv"><div class="nav">' + [['cruces', '⚔️ Cruces (18)'], ['equipo', '🦅 Mi Equipo'], ['reglas', '📋 Reglas']].concat(enBatalla ? [['matchup', '📊 Matchup']] : []).map(function (b) {
       return '<button class="nav-btn' + (guiaTab === b[0] ? ' active' : '') + '" data-guiatab="' + b[0] + '">' + b[1] + '</button>';
     }).join('') + '</div><div class="container">';
-    if (guiaTab === 'equipo') h += $('guia-equipo').innerHTML;
+    if (guiaTab === 'matchup') h += vistaMatchup();
+    else if (guiaTab === 'equipo') h += $('guia-equipo').innerHTML;
     else if (guiaTab === 'reglas') h += $('guia-reglas').innerHTML;
     else {
       var otro = guiaRating === 'all' ? 'hi' : 'all', otroNom = otro === 'all' ? 'Ladder' : '1630+';
@@ -1415,11 +1508,20 @@
    * ------------------------------------------------------------------ */
   var chatFirma = '';
   var reglasAbiertas = false;
+  /** Resúmenes de cada turno del combate actual (n.º de turno → html), para ponerlos en el chat. */
+  var resumenes = {}, resumenesDe = '', nResumenes = 0;
+  function guardarResumen(rs) {
+    var c = foto && foto.combate;
+    if (!c) return;
+    var id = (c.formato || '') + (c.rival && c.rival.nombre);
+    if (id !== resumenesDe) { resumenesDe = id; resumenes = {}; nResumenes = 0; }
+    if (rs && rs.n && resumenes[rs.n] !== rs.html) { resumenes[rs.n] = rs.html; nResumenes++; }
+  }
   function pintarChat() {
     var c = foto && foto.combate;
     var lineas = c && c.chat || [];
     var yo = foto && foto.usuario && foto.usuario.nombre || '';
-    var firma = filtroChat + '|' + reglasAbiertas + '|' + lineas.length + '|' + (lineas.length ? lineas[lineas.length - 1].texto : '');
+    var firma = filtroChat + '|' + reglasAbiertas + '|' + nResumenes + '|' + lineas.length + '|' + (lineas.length ? lineas[lineas.length - 1].texto : '');
     if (firma === chatFirma) return;
     chatFirma = firma;
     var log = $('chatLog');
@@ -1432,7 +1534,12 @@
       if (antesTurno && l.tipo !== 'chat' && RE_REGLA.test(l.texto)) { reglas.push(l.texto); return; }
       if (filtroChat === 'jugadores' && !(l.tipo === 'chat' && l.jugador)) return;
       if (l.tipo === 'chat' && !l.quien && /\b(joined|left)$/.test(l.texto)) { h += '<div class="ln sistema">' + esc(l.texto) + '</div>'; return; }
-      if (l.tipo === 'turno') h += '<div class="ln turno"><span>' + esc(l.texto) + '</span></div>';
+      if (l.tipo === 'turno') {
+        // antes de «Turn N», el resumen en colores del turno que acaba de terminar (N − 1)
+        var nt = /(\d+)/.exec(l.texto), prev = nt ? +nt[1] - 1 : 0;
+        if (filtroChat !== 'jugadores' && resumenes[prev]) h += '<div class="resumen-turno chat-rt"><small>TURN ' + prev + ' · SUMMARY</small>' + resumenes[prev] + '</div>';
+        h += '<div class="ln turno"><span>' + esc(l.texto.replace(/^(.+?)\s*\1$/, '$1')) + '</span></div>';
+      }
       else if (l.tipo === 'chat') {
         var mia = toId(l.quien) === toId(yo);
         h += '<div class="ln burbuja' + (mia ? ' mia' : l.jugador ? '' : ' espectador') + '">' + esc(mia ? 'You' : l.quien) + ': ' + esc(l.texto) + '</div>';
@@ -1607,6 +1714,10 @@
     var bVista = document.querySelector('#pestanas [data-p="vista"]');
     var nombreVista = pant === 'buscando' ? 'SEARCHING' : pant === 'fin' ? 'SUMMARY' : foto.equipoAyuda ? 'YOUR TEAM' : 'HOME';
     if (bVista.textContent !== nombreVista) bVista.textContent = nombreVista;
+    // la pestaña de la guía: en Monotype, GUIDE (con apartado Matchup); en el resto de formatos, MATCHUP
+    var bGuia = document.querySelector('#pestanas [data-p="guia"]');
+    var nombreGuia = enCombate && !esMonotype(foto.combate) ? 'MATCHUP' : 'GUIDE';
+    if (bGuia.textContent !== nombreGuia) bGuia.textContent = nombreGuia;
     $('cabecera').classList.toggle('oculto', !(pant === 'inicio' || pant === 'otro' || pant === 'fin'));
     $('cabecera').className = (pant === 'inicio' || pant === 'otro' || pant === 'fin') ? 'cabecera' : 'oculto';
     var verGuia = pestana === 'guia';
@@ -1630,6 +1741,9 @@
     if (verHist) {
       h = vistaHistorial();
       pie = '<span>Tap a link to watch the replay</span><span>L1 / R1: tabs</span>';
+    } else if (verGuia && enCombate && !esMonotype(foto.combate)) {
+      h = '<div class="gv"><div class="container">' + vistaMatchup() + '</div></div>';
+      pie = '<span>Your 6 vs their Pokémon seen so far</span><span>L1 / R1: tabs</span>';
     } else if (verGuia) {
       h = vistaGuia();
       pie = '<span>Right stick: scroll</span><span>L1 / R1: tabs</span>';
@@ -1637,12 +1751,10 @@
       if (pestana === 'calc') { h = '<div class="calc-fija">' + vistaCalc() + '</div>'; pie = '<span><b>Yellow</b> = changed by you</span><button class="copiar sec" data-restablecer="1">Reset</button>'; }
       else if (pestana === 'rival') h = vistaRival();
       else if (pestana === 'equipo') h = vistaEquipo();
-      // resumen del último turno, arriba de la calculadora, el rival y el equipo
       var rs = foto.combate && foto.combate.resumen;
+      // el resumen de cada turno va en el CHAT (arriba aplastaba la calculadora y el equipo)
+      guardarResumen(rs);
       if (pestana === 'chat') { pintarChat(); h = null; }
-      else if (rs && pestana === 'calc') h = h.replace('<div class="calc-fija">', '<div class="calc-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
-      else if (rs && h.indexOf('<div class="tab-fija">') === 0) h = h.replace('<div class="tab-fija">', '<div class="tab-fija"><div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>');
-      else if (rs) h = '<div class="resumen-turno"><small>TURN ' + rs.n + '</small>' + rs.html + '</div>' + h;
     } else if (pant === 'buscando') h = vistaBuscando();
     else if (pant === 'fin') h = vistaFin();
     else if (foto.equipoAyuda) { h = '<div class="sdq">' + foto.equipoAyuda + '</div>'; pie = '<span>Tap Summary, Complete or Speed</span><span>L1 / R1: tabs</span>'; }
@@ -1671,7 +1783,7 @@
     var f;
     try { f = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { return; }
     if (f && typeof f.scroll === 'number') {
-      var zona = !$('chat').classList.contains('oculto') ? $('chatLog') : ($('vista').querySelector('.cc-lista') || $('vista'));
+      var zona = !$('chat').classList.contains('oculto') ? $('chatLog') : ($('vista').querySelector('.cc-lista, .tm-grid') || $('vista'));
       zona.scrollTop += f.scroll;
       return;
     }

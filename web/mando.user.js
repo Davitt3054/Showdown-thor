@@ -109,6 +109,7 @@
 		'#thor-ficha .tooltip{position:static;width:auto;border:0;background:none;}',
 		'#thor-ficha h2 small{font-weight:400;color:#a2a8b3;}#thor-ficha p{margin:3px 0;font-size:13px;color:#d6dae1;}#thor-ficha p.tooltip-section,#thor-ficha .section{border-top:1px solid #30353f;padding-top:3px;}',
 		'.thor-info-luz{outline:3px solid #e9b44c !important;outline-offset:2px;border-radius:8px;filter:drop-shadow(0 0 6px rgba(233,180,76,.9)) !important;}',
+		'.picon.thor-info-luz{outline-offset:0;border-radius:50%;background-color:rgba(233,180,76,.35) !important;transform:scale(1.25);position:relative;z-index:5;}',
 		'#thor-ficha h2{margin:0 0 4px;font-size:16px;}#thor-ficha h2 small{font-weight:400;color:#a2a8b3;font-size:12px;}',
 		'#thor-ficha p{margin:3px 0;}#thor-ficha b{color:#fff;}',
 		'#thor-ficha .tf-t,#thor-ficha .tf-movs span{display:inline-block;margin:0 4px 3px 0;padding:1px 8px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);font-size:11px;font-weight:700;}',
@@ -158,7 +159,7 @@
 		'<small id="tg-modo"></small>' +
 		'<small id="tg-info"></small>' +
 		'<small id="tg-wake"></small>' +
-		'<small>Hold Select (or press B) to close · version 2026-12-02</small></div>');
+		'<small>Hold Select (or press B) to close · version 2026-12-23</small></div>');
 	help.id = 'tg-help';
 
 	function mountUI() {
@@ -654,13 +655,17 @@
 		var b = room.battle, filas = [[], [], []];
 		var fs = b.farSide, ns = b.nearSide;
 		var activos = (fs.active || []).filter(Boolean);
-		activos.forEach(function (p) { filas[0].push({ t: 'rival', p: p, campo: true }); });
-		(fs.pokemon || []).forEach(function (p) { if (activos.indexOf(p) < 0) filas[0].push({ t: 'rival', p: p, campo: false }); });
+		// «icono» = su sitio en la fila de pokéballs (los vistos primero, luego las cerradas)
+		var susVistos = fs.pokemon || [];
+		activos.forEach(function (p) { filas[0].push({ t: 'rival', p: p, campo: true, icono: susVistos.indexOf(p) }); });
+		susVistos.forEach(function (p, n) { if (activos.indexOf(p) < 0) filas[0].push({ t: 'rival', p: p, campo: false, icono: n }); });
 		var total = fs.totalPokemon || 6;
-		for (var k = filas[0].length; k < total; k++) filas[0].push({ t: 'oculto' });
+		for (var k = filas[0].length; k < total; k++) filas[0].push({ t: 'oculto', icono: k });
 		var mios = (room.request && room.request.side && room.request.side.pokemon) || b.myPokemon || [];
-		mios.forEach(function (sp, i) { if (sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: true }); });
-		mios.forEach(function (sp, i) { if (!sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: false }); });
+		var misVistos = ns.pokemon || [], cerradas = 0;
+		function iconoMio(sp) { var cl = clientePara(b, sp); return cl ? misVistos.indexOf(cl) : misVistos.length + (cerradas++); }
+		mios.forEach(function (sp, i) { if (sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: true, icono: iconoMio(sp) }); });
+		mios.forEach(function (sp, i) { if (!sp.active) filas[1].push({ t: 'mio', sp: sp, i: i, campo: false, icono: iconoMio(sp) }); });
 		var req = null, slot = 0;
 		try { req = room.choices && room.choices.currentMoveRequest(); slot = room.choices.index(); } catch (e) { req = null; }
 		if (!req && room.request && room.request.active) req = room.request.active[0];
@@ -694,11 +699,19 @@
 		if (!cont) return null;
 		if (it.t === 'mov') return cont.querySelector('.movemenu button.movebutton[data-cmd^="/move ' + (it.i + 1) + '"]');
 		var p = it.t === 'rival' ? it.p : it.t === 'mio' ? clientePara(room.battle, it.sp) : null;
-		if (!p) return null;
-		if (it.campo && p.sprite && p.sprite.$el && p.sprite.$el[0]) return p.sprite.$el[0];
-		var lado = it.t === 'rival' ? room.battle.farSide : room.battle.nearSide;
-		var n = (lado.pokemon || []).indexOf(p);
-		return n >= 0 ? cont.querySelector('[data-tooltip="pokemon|' + (it.t === 'rival' ? 1 : 0) + '|' + n + '"]') : null;
+		if (it.campo && p && p.sprite && p.sprite.$el && p.sprite.$el[0]) return p.sprite.$el[0];
+		// en la pokéball: su icono de la fila (también las cerradas y las «?» del rival)
+		var iconos = cont.querySelectorAll('.trainer-' + (it.t === 'mio' ? 'near' : 'far') + ' .teamicons > .picon');
+		return it.icono >= 0 && iconos[it.icono] || null;
+	}
+	/** La ficha va arriba a la izquierda, pero debajo de las pokéballs del rival (si no, las tapa). */
+	function altoFicha(room) {
+		var cont = salaEl(room);
+		var esc = cont && cont.querySelector('.battle');
+		var y = esc ? Math.max(esc.getBoundingClientRect().top, 0) + 6 : 46;
+		var fila = cont && cont.querySelector('.trainer-far .teamicons');
+		if (fila) { var r = fila.getBoundingClientRect(); if (r.height && r.bottom > y && r.bottom < 200) y = r.bottom + 4; }
+		return y;
 	}
 	var infoLuz = null;
 	function pintarInfo() {
@@ -716,9 +729,7 @@
 			if (!fichaPropia) { fichaPropia = el('div'); fichaPropia.id = 'thor-ficha'; }
 			if (!fichaPropia.isConnected) document.body.appendChild(fichaPropia);
 			fichaPropia.innerHTML = '<div class="tooltip">' + html + '</div>';
-			var esc = salaEl(room) && salaEl(room).querySelector('.battle');
-			var br = esc ? esc.getBoundingClientRect() : { top: 40 };
-			fichaPropia.style.top = Math.max(br.top, 0) + 6 + 'px';
+			fichaPropia.style.top = altoFicha(room) + 'px';
 			fichaPropia.hidden = false;
 		}
 		if (infoLuz) infoLuz.classList.remove('thor-info-luz');
@@ -812,8 +823,7 @@
 		if (!fichaPropia.isConnected) document.body.appendChild(fichaPropia);
 		fichaPropia.innerHTML = h;
 		var esc = salaEl(room) && salaEl(room).querySelector('.battle');
-		var br = esc ? esc.getBoundingClientRect() : { top: 40 };
-		fichaPropia.style.top = Math.max(br.top, 0) + 6 + 'px';
+		fichaPropia.style.top = (esc ? altoFicha(room) : 46) + 'px';
 		fichaPropia.hidden = false;
 	}
 	function quitarFichaPropia() { if (fichaPropia) fichaPropia.hidden = true; }
